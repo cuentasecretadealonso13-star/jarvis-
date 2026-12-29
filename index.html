@@ -210,6 +210,38 @@ body.conTiempo #clima{display:none}
 }
 @media (max-height:640px) and (min-width:761px){.lado{display:none}body.conTiempo #clima{display:block}#respuesta{font-size:17px;max-height:18vh}#saludo{display:none}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+body.noche #noche{opacity:.6}
+/* Luz de la app: luminosa (por defecto) */
+body[data-luz=viva]{--texto:#f6faff;--suave:#c2d6ea;--vidrio:rgba(105,150,205,.27);--solido:#19304f;--borde:rgba(195,225,255,.3)}
+body[data-luz=viva] #fondo{background:radial-gradient(110% 80% at 50% 38%,rgba(var(--a),.3),transparent 70%),linear-gradient(180deg,#2a5282,#142a48 75%)}
+body[data-luz=viva][data-fondo=aurora] #fondo i:nth-child(1){background:radial-gradient(closest-side,rgba(var(--a),.42),transparent)}
+body[data-luz=viva][data-fondo=aurora] #fondo i:nth-child(2){background:radial-gradient(closest-side,rgba(160,130,255,.45),transparent)}
+body[data-luz=viva][data-fondo=aurora] #fondo i:nth-child(3){background:radial-gradient(closest-side,rgba(80,200,255,.34),transparent)}
+body[data-luz=viva][data-fondo=cuadricula] #fondo{background:repeating-linear-gradient(0deg,rgba(var(--a),.2) 0 1px,transparent 1px 44px),repeating-linear-gradient(90deg,rgba(var(--a),.2) 0 1px,transparent 1px 44px),linear-gradient(180deg,#254a76,#132742)}
+body[data-luz=viva][data-fondo=estrellas] #fondo{background:radial-gradient(90% 60% at 70% 12%,rgba(140,120,240,.45),transparent),linear-gradient(200deg,#233766,#121c38)}
+body[data-luz=viva][data-fondo=negro] #fondo{background:#000}
+body[data-luz=viva] .barra{background:rgba(70,108,155,.55)}
+body[data-luz=viva] .barra button,body[data-luz=viva] .rejilla button{background:rgba(255,255,255,.14)}
+body[data-luz=viva] .barra #micro{background:var(--acento)}body[data-luz=viva][data-estado=escuchando] .barra #micro{background:#6ef3a5}
+body[data-luz=viva] input:not([type=checkbox]),body[data-luz=viva] select,body[data-luz=viva] textarea{background:rgba(8,22,42,.45)}
+/* Clara */
+body[data-luz=clara]{--texto:#0d1c2e;--suave:#43596f;--vidrio:rgba(255,255,255,.74);--solido:#f7fbff;--borde:rgba(20,55,100,.16);color:var(--texto)}
+body[data-luz=clara] #fondo{background:radial-gradient(100% 70% at 50% 40%,rgba(255,255,255,.95),transparent 70%),linear-gradient(180deg,#7fa8d6 0,#d3e6f8 110px,#eef6fd 60%,#d5e5f6)!important}
+body[data-luz=clara] #fondo i{opacity:0!important}
+body[data-luz=clara] #estado,body[data-luz=clara] .tarjeta h3,body[data-luz=clara] #saludo,body[data-luz=clara] #rapidos button,body[data-luz=clara] .menu nav button{color:#1d3349}
+body[data-luz=clara] .menu nav button.activo{color:var(--acento)}
+body[data-luz=clara] .barra{background:rgba(255,255,255,.85)}
+body[data-luz=clara] .barra button,body[data-luz=clara] .rejilla button,body[data-luz=clara] .ejemplos button,body[data-luz=clara] #mensajes .assistant p{background:rgba(25,65,115,.08)}
+body[data-luz=clara] .barra #micro{background:var(--acento);color:#fff}body[data-luz=clara][data-estado=escuchando] .barra #micro{background:#12935a}
+body[data-luz=clara] #guardar,body[data-luz=clara] #accion a,body[data-luz=clara] #cajon .anadir button{color:#fff}
+body[data-luz=clara] input:not([type=checkbox]),body[data-luz=clara] select,body[data-luz=clara] textarea,body[data-luz=clara] #panelTexto pre{background:#fff;color:var(--texto)}
+body[data-luz=clara] #texto{background:transparent}
+body[data-luz=clara] #visor{background:#eef6fd}
+body[data-luz=clara] input[type=checkbox]:not(:checked){background:rgba(40,75,120,.25)}
+body[data-luz=clara] dialog::backdrop{background:rgba(30,60,100,.4)}
+body[data-luz=clara] .segmento{background:rgba(25,65,115,.08)}body[data-luz=clara] .segmento button{background:transparent;color:#1d3349}body[data-luz=clara] .segmento button.elegido{background:#fff;color:var(--acento)}body[data-luz=clara] .colores .elegido{border-color:#1d3349}
+body[data-luz=clara] .caras button{background:#e4eef9;color:#1d3349}body[data-luz=clara] .caras button.activo{color:var(--acento);background:#d5e8f7}body[data-luz=clara] .fondos button:not(.activo){background:#e9f1fa}
 </style>
 </head>
 <body data-estado="reposo">
@@ -292,7 +324,7 @@ body.conTiempo #clima{display:none}
 
 
 'use strict';
-const VERSION = '4.0';
+const VERSION = '4.1';
 const $ = id => document.getElementById(id);
 const dormir = ms => new Promise(r => setTimeout(r, ms));
 const leer = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
@@ -302,11 +334,12 @@ let cfg = Object.assign({clave:'', nombre:'Jarvis', usuario:'', ciudad:'', voz:'
   atInicio:false, atTemp:false, atAlarma:false, atRec:false, atajos:'', web:true, aFondo:false, claveClaude:'',
   vozId:'n:davefx', velocidad:1, tono:0.96, pausa:1.3, sonidos:true, tema:'cian', cara:'nucleo', escala:1, reloj:3,
   personalidad:'colega', largo:'normal', instrucciones:'',
-  colorPropio:'#5ce1e6', fondo:'aurora', tamCara:1, brillo:1, relojEstilo:'fino', segundos:false, noche:'auto', ahorro:false,
+  colorPropio:'#5ce1e6', fondo:'aurora', tamCara:1, brillo:1, relojEstilo:'fino', segundos:false, noche:'no', luz:'viva', gestos:true, ahorro:false,
   wTiempo:true, wTareas:true, wAvisos:true, saludo:true, sugerencias:true, trato:'tu', leerVoz:true, volumen:1,
   sensibilidad:1, espera:7, palabras:'', tonoAviso:'suave', usoClaude:'siempre', nivelClaude:'equilibrado', limite:5,
   resumenNoticias:true, rutinas:'Buenos días: resumen del día\nBuenas noches: pon sonido de lluvia 30 minutos; qué tengo mañana',
   rapidos:'¿Qué tiempo hace hoy?\nNoticias de hoy\nTemporizador de 5 minutos\nMira esto\n¿Qué tengo apuntado?'}, leer('jv_cfg', {}));
+if (!leer('jv_cfg', {}).luz) cfg.noche = 'no';
 let historial = leer('jv_hist', []);
 let notas = leer('jv_notas', []);
 let memoria = leer('jv_memoria', []);
@@ -360,16 +393,16 @@ function medir() {
 addEventListener('resize', medir); medir();
 
 function colorMeta() {
-  const base = colorTema();
+  const base = gesto?.c || colorTema();
   if (estado === 'escuchando') return [110, 243, 165];
   if (estado === 'pensando') return [255, 200, 87];
   if (estado === 'hablando') return base.map(c => c + (255 - c) * 0.25);
-  return base;
+  return cfg.luz === 'clara' ? base.map(c => c * 0.68) : base;
 }
 
 let color = [...TEMAS.cian], parpadeo = 0, proximoParpadeo = 2, apertura = 1, anterior = 0, giro = 0, fuerza = 0;
 const PARTICULAS = Array.from({length: 46}, (_, i) => ({a: i * 2.39996, r: 1.02 + ((i * 37) % 53) / 100, v: 0.05 + ((i * 17) % 23) / 190, t: 0.8 + (i % 4) * 0.55}));
-const rgb = a => `rgba(${color[0]|0},${color[1]|0},${color[2]|0},${Math.min(1, a * cfg.brillo)})`;
+const rgb = a => `rgba(${color[0]|0},${color[1]|0},${color[2]|0},${Math.min(1, a * cfg.brillo * (cfg.luz === 'oscura' ? 1 : 1.35))})`;
 
 function arco(cx, cy, radio, desde, largo, grosor, alfa) {
   g.beginPath(); g.arc(cx, cy, radio, desde, desde + largo);
@@ -428,8 +461,23 @@ function rostro(t, cx, cy) {
   g.fillStyle = g.strokeStyle = rgb(0.95);
   const mirada = estado === 'pensando' ? Math.sin(t * 3) * R * 0.09 : Math.sin(t * 0.6) * R * 0.02;
   const cerrado = parpadeo > 0 ? Math.abs(parpadeo - 0.08) / 0.08 : 1;
+  const animo = gesto?.animo;
   const ancho = R * 0.21, alto = Math.max(R * 0.035, R * 0.34 * apertura * cerrado);
-  for (const lado of [-1, 1]) {
+  if (animo && animo !== 'sorpresa') {
+    g.lineWidth = R * 0.06;
+    for (const lado of [-1, 1]) {
+      const ex = cx + lado * R * 0.42 + mirada, ey = cy - R * 0.2;
+      if (animo === 'amor') emojiEn('❤️', ex, ey, R * 0.34 * (1 + 0.1 * Math.sin(t * 7)));
+      else {
+        g.beginPath();
+        if (animo === 'dormido') { g.moveTo(ex - R * 0.15, ey); g.quadraticCurveTo(ex, ey + R * 0.1, ex + R * 0.15, ey); }
+        else if (animo === 'triste') { g.moveTo(ex - R * 0.14, ey + lado * -R * 0.05); g.lineTo(ex + R * 0.14, ey + lado * R * 0.05); }
+        else { g.moveTo(ex - R * 0.16, ey + R * 0.08); g.quadraticCurveTo(ex, ey - R * 0.2, ex + R * 0.16, ey + R * 0.08); }
+        g.stroke();
+      }
+    }
+  } else for (const lado of [-1, 1]) {
+    if (animo === 'sorpresa') { g.beginPath(); g.arc(cx + lado * R * 0.42, cy - R * 0.2, R * 0.17, 0, 7); g.fill(); continue; }
     const x = cx + lado * R * 0.42 + mirada - ancho / 2, y = cy - R * 0.2 - alto / 2, r = Math.min(ancho, alto) / 2;
     g.beginPath(); g.moveTo(x + r, y);
     g.arcTo(x + ancho, y, x + ancho, y + alto, r); g.arcTo(x + ancho, y + alto, x, y + alto, r);
@@ -444,6 +492,12 @@ function rostro(t, cx, cy) {
       const x = cx + (i - 6) * R * 0.068;
       g.beginPath(); g.moveTo(x, by - h); g.lineTo(x, by + h); g.stroke();
     }
+  } else if (animo === 'sorpresa') {
+    g.beginPath(); g.arc(cx, by + R * 0.06, R * 0.13, 0, 7); g.stroke();
+  } else if (animo === 'risa') {
+    g.beginPath(); g.moveTo(cx - R * 0.32, by - R * 0.06); g.quadraticCurveTo(cx, by + R * (0.42 + 0.08 * Math.sin(t * 11)), cx + R * 0.32, by - R * 0.06); g.closePath(); g.fill();
+  } else if (animo === 'triste') {
+    g.beginPath(); g.moveTo(cx - R * 0.2, by + R * 0.06); g.quadraticCurveTo(cx, by - R * 0.05, cx + R * 0.2, by + R * 0.06); g.stroke();
   } else {
     g.beginPath(); g.moveTo(cx - R * 0.27, by - R * 0.02);
     g.quadraticCurveTo(cx, by + (estado === 'pensando' ? -R * 0.02 : R * 0.13), cx + R * 0.27, by - R * 0.02);
@@ -475,7 +529,7 @@ function relojReposo(t, cx, cy) {
   g.fillStyle = rgb(0.9); g.font = `${peso} ${Math.min(W * 0.24, H * 0.26)}px ${letra}`;
   g.fillText(ahora.toLocaleTimeString('es-ES', {hour:'2-digit', minute:'2-digit'}), cx, cy);
   const paso = Math.max(26, R * 0.24), bajo = cy + Math.min(W * 0.16, H * 0.18);
-  g.fillStyle = 'rgba(160,185,210,.75)'; g.font = `300 ${Math.max(18, R * 0.16)}px -apple-system, system-ui, sans-serif`;
+  g.fillStyle = cfg.luz === 'clara' ? '#3d5670' : 'rgba(200,220,240,.85)'; g.font = `300 ${Math.max(18, R * 0.16)}px -apple-system, system-ui, sans-serif`;
   g.fillText([ahora.toLocaleDateString('es-ES', {weekday:'long', day:'numeric', month:'long'}), $('clima').textContent].filter(Boolean).join('  ·  '), cx, bajo);
   if (avisos[0]) { g.fillStyle = rgb(0.7); g.fillText(`${cuandoEs(avisos[0].cuando)}: ${avisos[0].texto}`.slice(0, 60), cx, bajo + paso); }
 }
@@ -593,7 +647,7 @@ const ESTRELLAS = Array.from({length: 150}, (_, i) => [(i * 0.7548) % 1, (i * 0.
 function pintarEstrellas(t) {
   for (const [x, y, r, i] of ESTRELLAS) {
     g.beginPath(); g.arc((x + t * 0.0012 * r) % 1 * W, y * H, r, 0, 7);
-    g.fillStyle = `rgba(214,230,255,${0.18 + 0.32 * Math.abs(Math.sin(t * 0.5 + i))})`; g.fill();
+    g.fillStyle = `rgba(${cfg.luz === 'clara' ? '70,100,150' : '214,230,255'},${0.18 + 0.32 * Math.abs(Math.sin(t * 0.5 + i))})`; g.fill();
   }
 }
 
@@ -632,11 +686,169 @@ function dibujar(ms) {
     acomodar(ms, dt);
     const previo = R, cx = W / 2, cy = sitioY + Math.sin(t * 1.3) * R * 0.02;
     R = sitioR;
-    (CARAS[cfg.cara] || nucleo)(t, cx, cy); anilloTemporizador(cx, cy);
+    pintarCara(ms, cx, cy); anilloTemporizador(cx, cy);
     R = previo;
   } else if (seccionAbierta === 'aspecto') document.querySelectorAll('canvas[data-mini]').forEach(l => miniatura(l.dataset.mini, l, t));
 }
 
+/* ───────────── Reacciones: la cara cambia según lo que le pides ───────────── */
+// forma: a qué forma se convierte un momento · e: lo que vuela alrededor · mov: cómo se mueven · cuerpo: cómo se mueve la cara
+const GESTOS = {
+  sol:      {icono:'☀️', c:[255,200,60], e:['✨'], mov:'orbita'},
+  nubes:    {icono:'☁️', c:[170,200,235], e:['☁️'], mov:'flota'},
+  lluvia:   {icono:'🌧️', c:[80,165,255], e:['💧'], mov:'cae', forma:'liquido'},
+  nieve:    {icono:'⛄', c:[205,235,255], e:['❄️'], mov:'cae'},
+  tormenta: {icono:'⛈️', c:[150,140,255], e:['⚡','💧'], mov:'cae', cuerpo:'tiembla'},
+  tiempo:   {icono:'🌤️', e:['☁️','✨'], mov:'flota'},
+  musica:   {icono:'🎧', c:[205,125,255], e:['♪','♫'], mov:'sube', cuerpo:'baila', forma:'ondas'},
+  reloj:    {icono:'⏱️', c:[255,170,70], e:['⏳'], mov:'orbita'},
+  alarma:   {icono:'⏰', c:[255,150,70], e:['🔔'], mov:'orbita', cuerpo:'tiembla'},
+  apuntar:  {icono:'📝', c:[90,235,150], e:['✅'], mov:'sube', cuerpo:'bota'},
+  compra:   {icono:'🛒', c:[90,235,150], e:['🥛','🥚','🍞','🍎'], mov:'orbita', cuerpo:'bota'},
+  buscar:   {icono:'🔎', c:[80,190,255], e:['🌍','📰','✨'], mov:'orbita', forma:'galaxia'},
+  mirar:    {icono:'👀', c:[120,255,200], mov:'barrido'},
+  mates:    {icono:'🧮', c:[255,205,80], e:['+','÷','×','−','π'], mov:'orbita', forma:'cristal'},
+  pensar:   {icono:'🧠', c:[190,150,255], e:['💡','✨'], mov:'orbita', forma:'esfera'},
+  chiste:   {icono:'😂', c:[255,210,60], e:['😂','🤣','✨'], mov:'explota', cuerpo:'bota', forma:'cara', animo:'risa'},
+  carino:   {icono:'🥰', c:[255,105,170], e:['❤️','💖','💕'], mov:'sube', forma:'cara', animo:'amor'},
+  fiesta:   {icono:'🥳', c:[255,120,200], e:['🎉','🎊','🎈','⭐'], mov:'explota', cuerpo:'baila', forma:'cara', animo:'alegre'},
+  hola:     {icono:'👋', e:['✨'], mov:'sube', cuerpo:'bota', forma:'cara', animo:'alegre'},
+  sorpresa: {icono:'😮', c:[255,190,90], e:['❗','✨'], mov:'explota', forma:'cara', animo:'sorpresa'},
+  calma:    {c:[255,185,135], cuerpo:'respira', forma:'cara', animo:'triste', suave:true},
+  serio:    {c:[150,180,215], cuerpo:'respira', suave:true},
+  dormir:   {icono:'🌙', c:[130,140,255], e:['💤','⭐'], mov:'sube', cuerpo:'respira', forma:'cara', animo:'dormido'},
+  comida:   {icono:'🍳', c:[255,160,70], e:['🍕','🍅','🧀','🥑'], mov:'orbita'},
+  deporte:  {icono:'⚽', c:[110,235,120], e:['🏆','👟'], mov:'orbita', cuerpo:'bota'},
+  dinero:   {icono:'💶', c:[120,230,140], e:['🪙','💶'], mov:'cae'},
+  juegos:   {icono:'🎮', c:[170,130,255], e:['👾','⭐','🕹️'], mov:'orbita', cuerpo:'bota'},
+  codigo:   {icono:'💻', c:[90,240,160], e:['⌨️','⚙️','✨'], mov:'orbita', forma:'cristal'},
+  estudio:  {icono:'📚', c:[255,200,110], e:['✏️','💡'], mov:'orbita'},
+  idioma:   {icono:'🗣️', c:[110,200,255], e:['💬','🌍'], mov:'sube', forma:'ondas'},
+  azar:     {icono:'🎲', c:[255,150,100], e:['✨','🍀'], mov:'explota', cuerpo:'gira'},
+  animal:   {icono:'🐾', c:[255,180,110], e:['🐶','🐱','🦊'], mov:'orbita', cuerpo:'bota'},
+  viaje:    {icono:'✈️', c:[100,200,255], e:['🗺️','🧳','☁️'], mov:'orbita'},
+  video:    {icono:'🎬', c:[255,100,100], e:['▶️','🍿'], mov:'orbita'},
+  impresion:{icono:'🖨️', c:[120,210,255], e:['🧩','⚙️'], mov:'orbita', forma:'cristal'},
+  error:    {icono:'😵', c:[255,90,90], e:['❗'], mov:'explota', cuerpo:'tiembla', forma:'cara', animo:'triste'},
+};
+// El orden importa: lo delicado va primero para no celebrar nada que no toque
+const PISTAS = [
+  ['calma', /\b(triste|agobiad\w*|ansiedad|estresad\w*|lloro|llorando|me siento (solo|sola|mal)|estoy (mal|fatal)|mal dia|ha muerto|fallecid\w*|fallecio|morir|suicid\w*|hospital)\b/],
+  ['chiste', /\b(chistes?|hazme reir|algo gracioso|broma|jaj\w+)\b/],
+  ['fiesta', /\b(cumple\w*|felicidades|enhorabuena|he aprobado|hemos ganado|fiesta|celebr\w+|feliz (ano|navidad))\b/],
+  ['carino', /\b(te quiero|gracias|eres (el mejor|genial|un crack|increible|majo)|buen trabajo|te amo)\b/],
+  ['dormir', /\b(buenas noches|a dormir|me voy a la cama|tengo sueno|duerme)\b/],
+  ['hola', /^(hola|buenos dias|buenas tardes|buenas|hey|ey|que tal|como estas)\b/],
+  ['alarma', /\b(alarma|despiertame|avisame|recuerdame|recordatorio)\b/],
+  ['reloj', /\b(temporizador|cronometro|cuenta atras)\b/],
+  ['musica', /\b(musica|cancion\w*|canta\w*|spotify|sonido de|playlist)\b/],
+  ['compra', /\b(lista de la compra|a la compra|en la compra)\b/],
+  ['apuntar', /\b(apunta|anota|tarea|nota)\b/],
+  ['idioma', /\b(traduce|traducir|como se dice|en ingles|en frances|en aleman|en japones|en italiano)\b/],
+  ['lluvia', /\b(llov\w+|lluvia|paraguas)\b/],
+  ['nieve', /\b(nieve|nevar|nevando)\b/],
+  ['tiempo', /\b(que tiempo|temperatura|hace (frio|calor)|chaqueta|abrigo|pronostico)\b/],
+  ['mirar', /\b(mira|que ves|lee esto|que es esto|foto)\b/],
+  ['impresion', /\b(impresora 3d|imprimir en 3d|filamento|bambu)\b/],
+  ['video', /\b(video|youtube|tiktok|pelicula|serie|netflix)\b/],
+  ['juegos', /\b(juego\w*|jugar|gta|minecraft|fortnite|videojuego)\b/],
+  ['codigo', /\b(codigo|programa\w*|python|javascript|bug)\b/],
+  ['deporte', /\b(futbol|partido|liga|champions|baloncesto|tenis|gimnasio|entrena\w*|correr)\b/],
+  ['comida', /\b(receta|cocinar|comida|cena|comer|desayun\w*|pizza|paella)\b/],
+  ['dinero', /\b(euros?|dolar\w*|precio|cuanto cuesta|dinero|cambio de)\b/],
+  ['mates', /\b(cuanto es|calcula|suma|multiplica|divide|raiz|por ciento|ecuacion|matematicas)\b|\d\s*[+*/x^]\s*\d/],
+  ['estudio', /\b(deberes|examen|estudiar|estudio|clase|profesor|concentr\w+)\b/],
+  ['azar', /\b(moneda|dado|cara o cruz|elige|al azar|sorteo)\b/],
+  ['animal', /\b(perro|gato|animal\w*|dinosaurio|tiburon|chimpance|leon|caballo)\b/],
+  ['viaje', /\b(viaje|viajar|vuelo|playa|vacaciones|como llego|mapa)\b/],
+  ['buscar', /\b(noticias|busca|quien (es|fue|ha ganado)|internet)\b/],
+];
+const DE_ACCION = {temporizador:'reloj', cronometro:'reloj', alarma:'alarma', recordatorio:'alarma', tarea:'apuntar', nota:'apuntar', tarea_hecha:'fiesta', buscar:'buscar', experto:'pensar',
+  calcular:'mates', mirar:'mirar', misma_foto:'mirar', traducir:'idioma', sonido:'musica', enfoque:'estudio', azar:'azar', divisa:'dinero', tiempo:'tiempo', resumen:'estudio'};
+const DE_ANIMO = {alegre:'hola', risa:'chiste', carino:'carino', 'cariño':'carino', sorpresa:'sorpresa', triste:'calma', serio:'serio'};
+
+let gesto = null;
+function ponGesto(nombre, emoji) {
+  if (!cfg.gestos || !GESTOS[nombre] && !emoji) return;
+  const base = GESTOS[nombre] || {e:['✨'], mov:'orbita', cuerpo:'bota'};
+  gesto = {...base, nombre, icono: base.suave ? '' : emoji || base.icono, desde: performance.now(), fin: performance.now() + 7000};
+  despertar();
+}
+// 1) Al oírte, antes de contestar
+function gestoDeFrase(frase) {
+  gesto = null;
+  const f = llano(frase), p = PISTAS.find(([, re]) => re.test(f));
+  if (p) ponGesto(p[0]);
+}
+// 2) Al saber qué va a hacer: se afina con las acciones, el emoji y el ánimo que elige el cerebro
+function gestoDeRespuesta(obj, acciones) {
+  if (gesto?.suave) return;   // en momentos delicados no se cambia a nada alegre
+  const emoji = String(obj?.emoji || '').trim(), vale = /\p{Extended_Pictographic}/u.test(emoji) && emoji.length <= 8 ? emoji : '';
+  const animo = llano(obj?.animo || '');
+  if (animo === 'triste' || animo === 'serio') return ponGesto(DE_ANIMO[animo]);
+  if (gesto) return;
+  const accion = acciones.map(a => a.tipo === 'tarea' && llano(a.lista) === 'compra' ? 'compra' : DE_ACCION[a.tipo]).find(Boolean);
+  const nombre = accion || DE_ANIMO[animo];
+  if (nombre) ponGesto(nombre, accion ? '' : vale);
+  else if (vale) ponGesto('tema', vale);
+}
+// 3) Si era el tiempo, la cara toma el aspecto del cielo que toca
+function gestoDelCielo(texto) {
+  if (!['tiempo', 'lluvia', 'nieve'].includes(gesto?.nombre)) return;
+  const f = llano(texto);
+  const cual = /torment/.test(f) ? 'tormenta' : /niev|nevad/.test(f) ? 'nieve' : /lluvi|llov|chubasc/.test(f) ? 'lluvia' : /despejad|soleado|sol\b/.test(f) ? 'sol' : /nub|cubierto|niebla/.test(f) ? 'nubes' : '';
+  if (cual) ponGesto(cual);
+}
+
+const emojiEn = (texto, x, y, tam, alfa = 1) => {
+  g.globalAlpha = Math.max(0, Math.min(1, alfa)); g.font = `${Math.max(8, Math.round(tam))}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
+  g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = cfg.luz === 'clara' ? '#1d3349' : '#fff'; g.fillText(texto, x, y); g.globalAlpha = 1;
+};
+
+// Pinta la cara con el gesto puesto encima
+function pintarCara(ms, cx, cy) {
+  const t = ms / 1000;
+  if (gesto) {
+    if (ocupado || estado !== 'reposo') gesto.fin = Math.max(gesto.fin, ms + 3500);
+    if (ms > gesto.fin || !cfg.gestos) gesto = null;
+  }
+  const q = gesto;
+  if (!q) return (CARAS[cfg.cara] || nucleo)(t, cx, cy);
+  const edad = Math.max(0, (ms - q.desde) / 1000), queda = Math.min(1, (q.fin - ms) / 700), previo = R;
+  let x = cx, y = cy;
+  R *= 1 + 0.16 * Math.sin(Math.PI * Math.min(1, edad / 0.45));   // saltito al cambiar
+  if (q.cuerpo === 'bota') y -= Math.abs(Math.sin(t * 5)) * R * 0.14;
+  if (q.cuerpo === 'baila') { x += Math.sin(t * 4.6) * R * 0.14; y -= Math.abs(Math.cos(t * 4.6)) * R * 0.07; }
+  if (q.cuerpo === 'tiembla' && edad % 2.4 < 0.7) x += Math.sin(t * 46) * R * 0.05;
+  if (q.cuerpo === 'respira') R *= 1 + Math.sin(t * 1.3) * 0.06;
+  g.save();
+  if (q.cuerpo === 'gira' && edad < 1.2) { g.translate(x, y); g.rotate((1 - (1 - edad / 1.2) ** 3) * Math.PI * 2); g.translate(-x, -y); }
+  (CARAS[q.forma] || CARAS[cfg.cara] || nucleo)(t, x, y);
+  g.restore();
+
+  const letras = q.e || [];
+  if (q.mov === 'barrido') {
+    const yy = y + Math.sin(t * 2.6) * R * 1.2;
+    arco(x, y, R * 1.7, t * 2, 0.8, 3, 0.9); arco(x, y, R * 1.7, t * 2 + Math.PI, 0.8, 3, 0.9);
+    g.beginPath(); g.moveTo(x - R * 1.4, yy); g.lineTo(x + R * 1.4, yy); g.lineWidth = 3; g.strokeStyle = rgb(0.9 * queda); g.stroke();
+  } else for (let i = 0; i < 12 && letras.length; i++) {
+    const azar = alAzar(i + 3), vida = (edad * (0.28 + azar * 0.2) + i / 12) % 1;
+    let px, py, alfa = Math.sin(Math.PI * vida);
+    if (q.mov === 'orbita') { const a = i / 12 * Math.PI * 2 + t * 0.7; px = x + Math.cos(a) * R * (1.65 + azar * 0.2); py = y + Math.sin(a) * R * 1.2; alfa = 0.55 + 0.45 * Math.sin(a); if (i % 2) continue; }
+    else if (q.mov === 'cae') { px = x + (azar - 0.5) * R * 4.2; py = y - R * 1.6 + vida * R * 3.2; }
+    else if (q.mov === 'sube') { px = x + (azar - 0.5) * R * 3.6 + Math.sin(t * 2 + i) * R * 0.14; py = y + R * 1.4 - vida * R * 2.9; }
+    else if (q.mov === 'explota') { const a = i * 2.39996, r = R * (0.5 + vida * 1.9); px = x + Math.cos(a) * r; py = y + Math.sin(a) * r * 0.75; alfa = 1 - vida; }
+    else { px = x + (azar - 0.5) * R * 4 + Math.sin(t * 0.7 + i) * R * 0.3; py = y + (alAzar(i + 40) - 0.5) * R * 2.4; if (i % 2) continue; alfa = 0.85; }
+    emojiEn(letras[i % letras.length], px, py, R * (0.22 + azar * 0.16), alfa * queda);
+  }
+  if (q.icono) {
+    const salta = edad < 0.6 ? 1 + 2.70158 * (edad / 0.6 - 1) ** 3 + 1.70158 * (edad / 0.6 - 1) ** 2 : 1;   // entra rebotando
+    const carita = (q.forma || cfg.cara) === 'cara';
+    if (carita) emojiEn(q.icono, x + R * 1.25, y - R * 0.95 + Math.sin(t * 2.5) * R * 0.06, R * 0.55 * salta, queda);
+    else emojiEn(q.icono, x, y + Math.sin(t * 2.5) * R * 0.05, R * 0.78 * salta, queda);
+  }
+  R = previo;
+}
 /* ───────────── Audio ───────────── */
 let ac = null, desbloqueado = false, cerrojo = null, finHabla = null;
 function audio() {
@@ -1140,8 +1352,8 @@ Temporizadores en marcha: ${enMarcha || 'ninguno'}.
 
 Entiende lo que quiere de verdad usando la conversación anterior («eso», «¿y mañana?»). Si falta un dato imprescindible, pregúntalo. Si se equivoca, corrígele con tacto. Nunca inventes.
 
-Responde SIEMPRE con un JSON: {"decir":"texto","acciones":[]${cfg.sugerencias ? ',"sugerencias":[]' : ''}}
-"decir" se lee en voz alta: natural, sin emojis ni formato, normalmente de 1 a 3 frases. ${LARGOS[cfg.largo] || ''}
+Responde SIEMPRE con un JSON: {"decir":"texto","acciones":[]${cfg.gestos ? ',"emoji":"🦈","animo":"neutro"' : ''}${cfg.sugerencias ? ',"sugerencias":[]' : ''}}
+${cfg.gestos ? '"emoji": un solo emoji del tema de lo que pide (tu cara lo enseña). "animo": neutro, alegre, risa, cariño, sorpresa, triste o serio (triste o serio si cuenta algo delicado).\n' : ''}"decir" se lee en voz alta: natural, sin emojis ni formato, normalmente de 1 a 3 frases. ${LARGOS[cfg.largo] || ''}
 ${cfg.sugerencias ? '"sugerencias": 2 o 3 frases de 2 a 5 palabras que él podría decirte ahora para seguir.\n' : ''}En "acciones" puedes poner varias, en orden, si pide varias cosas. Disponibles:
 ${cfg.web ? '{"tipo":"buscar","consulta":"búsqueda completa"} → úsala SIEMPRE que dependa de información actual (noticias, resultados, precios, horarios, estrenos, cargos, versiones) o de un dato concreto del que no estés seguro.' : '(La búsqueda en internet está desactivada: si necesita datos actuales, dilo.)'}
 {"tipo":"experto"} → lo que exige pensar: problemas de mates o lógica, deberes, explicar algo difícil, planes, comparar, consejos con varios factores, redactar, recetas, código.
@@ -1520,6 +1732,7 @@ async function conversar(frase, {imagen, mirar, directas, paso} = {}) {
   let lanzo = false;
   $('dicho').textContent = `«${frase}»`;
   $('respuesta').textContent = '';
+  gestoDeFrase(frase);
   limpiarPantalla();
   ponEstado('pensando');
   try {
@@ -1533,7 +1746,9 @@ async function conversar(frase, {imagen, mirar, directas, paso} = {}) {
       const obj = directas ? {acciones: directas} : await pensar(frase);
       if (mi !== turno) return false;
       acciones = listaAcciones(obj);
+      gestoDeRespuesta(obj, acciones);
       res = await ejecutar(obj, frase);
+      gestoDelCielo(res.decir);
     }
     if (mi !== turno) return false;
     const recuerdo = (res.internet ? '(de internet o de una foto) ' : '') + [res.decir, res.detalle].filter(Boolean).join('\n');
@@ -1551,6 +1766,7 @@ async function conversar(frase, {imagen, mirar, directas, paso} = {}) {
     if (res.botones.length === 1 && res.botones[0].auto) location.href = res.botones[0].url;
   } catch (e) {
     if (mi !== turno) return false;
+    ponGesto('error');
     await avisar(e.message);
     return false;
   } finally {
@@ -1959,7 +2175,7 @@ function ordenDirecta(frase) {
 
 /* ───────────── Ajustes con la voz ───────────── */
 const POR_VOZ = {
-  tema: () => Object.keys(TEMAS), cara: () => Object.keys(CARAS), fondo: () => Object.keys(FONDOS), personalidad: () => Object.keys(PERSONAS), largo: () => Object.keys(LARGOS),
+  luz: () => ['viva', 'clara', 'oscura'], tema: () => Object.keys(TEMAS), cara: () => Object.keys(CARAS), fondo: () => Object.keys(FONDOS), personalidad: () => Object.keys(PERSONAS), largo: () => Object.keys(LARGOS),
   velocidad: [0.8, 1.35], volumen: [0, 1.5], escala: [0.88, 1.4], tamCara: [0.7, 1.3],
 };
 const ajustesPorVoz = () => `Opciones: ${Object.entries(POR_VOZ).map(([k, v]) => `${k} (${typeof v === 'function' ? v().join('/') : `${v[0]} a ${v[1]}, ahora ${cfg[k]}`})`).join(', ')}, ciudad, usuario, leerVoz (si/no).`;
@@ -2393,8 +2609,9 @@ const AJUSTES = [
     {titulo: 'Manos libres', campos: [C.texto('palabras', 'Otras palabras que me despiertan', 'Separadas por comas, además de mi nombre.', 'Ej.: compadre, computadora')]},
     {titulo: 'Sonido al escuchar', campos: [C.si('sonidos', 'Avisar al empezar y al terminar'), C.elige('tonoAviso', 'Tipo de sonido', {suave: 'Suave', digital: 'Digital', grave: 'Grave', cristal: 'Cristal'})]}]},
   {id: 'aspecto', icono: 'paleta', nombre: 'Aspecto', grupos: [
+    {titulo: 'Luz y reacciones', campos: [C.elige('luz', 'Luz de la app', {viva: 'Luminosa', clara: 'Clara (fondo blanco)', oscura: 'Oscura'}), C.si('gestos', 'La cara reacciona a lo que pides', 'Cambia de forma, color y expresión según el tema.')]},
     {titulo: 'Forma', campos: [C.libre('Forma: núcleo, esfera, cristal, rostro…', c => { const r = crear('div', 'caras'); c.append(r); Object.entries(NOMBRES_CARAS).forEach(([v, n]) => { const b = crear('button'), l = crear('canvas'); b.type = 'button'; b.dataset.cara = v; l.width = 240; l.height = 180; l.dataset.mini = v; b.append(l, n); b.onclick = () => cambiar('cara', v); r.append(b); }); marcar(r, 'cara', cfg.cara); }),
-      C.rango('tamCara', 'Tamaño', 0.7, 1.3, 0.05, porciento), C.rango('brillo', 'Intensidad de la luz', 0.5, 1.4, 0.05, porciento)]},
+      C.rango('tamCara', 'Tamaño', 0.7, 1.3, 0.05, porciento), C.rango('brillo', 'Intensidad de la luz', 0.5, 1.8, 0.05, porciento)]},
     {titulo: 'Color', campos: [C.libre('Color', c => { const r = crear('div', 'colores'); r.id = 'colores'; r.style.marginTop = 0; c.append(r); pintarColores(r); })]},
     {titulo: 'Fondo', campos: [C.libre('Fondo', c => { const r = crear('div', 'fondos'); r.style.marginTop = 0; c.append(r); Object.entries(FONDOS).forEach(([v, n]) => { const b = crear('button', '', n); b.type = 'button'; b.dataset.elfondo = v; b.onclick = () => cambiar('fondo', v); r.append(b); }); marcar(r, 'elfondo', cfg.fondo); })]},
     {titulo: 'Letra', campos: [C.elige('escala', 'Tamaño de las respuestas', {0.88: 'Pequeña', 1: 'Normal', 1.2: 'Grande', 1.4: 'Muy grande'}), C.elige('relojEstilo', 'Letra del reloj', {fino: 'Fina', grueso: 'Gruesa', digital: 'Digital', elegante: 'Elegante'})]}]},
@@ -2482,7 +2699,10 @@ if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => rellenarVoce
 
 function aplicarAspecto() {
   const raiz = document.documentElement.style; raiz.setProperty('--a', colorTema().join(',')); raiz.setProperty('--escala', cfg.escala);
-  document.body.dataset.fondo = cfg.fondo; document.body.dataset.reloj = cfg.relojEstilo;
+  document.body.dataset.fondo = cfg.fondo; document.body.dataset.luz = cfg.luz;
+  document.documentElement.style.colorScheme = cfg.luz === 'clara' ? 'light' : 'dark';
+  if (cfg.luz === 'clara') raiz.setProperty('--a', colorTema().map(c => Math.round(c * 0.55)).join(','));
+  document.querySelector('meta[name=theme-color]').content = {viva: '#1d3a60', clara: '#7fa8d6', oscura: '#04070c'}[cfg.luz] || '#1d3a60'; document.body.dataset.reloj = cfg.relojEstilo;
 }
 function aplicarTodo(ciudad) { aplicarAspecto(); pintarSilencio(); pintarReloj(); pintarSaludo(); pintarTarjetas(); pintarRapidos(); atenuarAmbiente(); if (ganancia) ganancia.gain.value = cfg.volumen; if (ciudad) pintarClima(); }
 let relojCiudad = 0;
