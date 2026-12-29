@@ -140,7 +140,7 @@ body.dormido header>*,body.dormido .abajo>*{pointer-events:none}
 
 <dialog id="ajustes">
   <div class="cabeza">
-    <h2>Ajustes <small class="nota">versión 3</small></h2>
+    <h2>Ajustes <small class="nota">versión 3.1</small></h2>
     <nav class="pestanas">
       <button type="button" data-ir="general">General</button>
       <button type="button" data-ir="voz">Voz</button>
@@ -154,8 +154,11 @@ body.dormido header>*,body.dormido .abajo>*{pointer-events:none}
       <label>Clave de Groq (empieza por gsk_)
         <input id="f_clave" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
       </label>
+      <label>Clave de Claude (opcional y de pago, empieza por sk-ant-)
+        <input id="f_claveClaude" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+      </label>
       <div class="fila"><button type="button" id="probarClave">Comprobar todo</button><span id="resClave" class="nota" style="white-space:pre-line"></span></div>
-      <p class="nota">Gratis en console.groq.com → API Keys. La clave se guarda solo en este iPad. Tu voz, tus frases, las fotos que le enseñes y lo que sabe de ti se envían a Groq para contestar.</p>
+      <p class="nota">Gratis en console.groq.com → API Keys. La clave se guarda solo en este iPad. Tu voz, tus frases, las fotos que le enseñes y lo que sabe de ti se envían a Groq para contestar. Si pones la clave de Claude, lo que piensa y busca se envía a Anthropic (Groq sigue entendiendo tu voz).</p>
       <label>Nombre del asistente<input id="f_nombre"></label>
       <label>Cómo te llama<input id="f_usuario" placeholder="Tu nombre, o «señor»"></label>
       <label>Tu ciudad (para el tiempo)<input id="f_ciudad" placeholder="Ej.: Sevilla"></label>
@@ -211,14 +214,14 @@ body.dormido header>*,body.dormido .abajo>*{pointer-events:none}
 <script>
 
 'use strict';
-const VERSION = '3.0';
+const VERSION = '3.1';
 const $ = id => document.getElementById(id);
 const dormir = ms => new Promise(r => setTimeout(r, ms));
 const leer = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
 const guardarDato = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 
 let cfg = Object.assign({clave:'', nombre:'Jarvis', usuario:'', ciudad:'', voz:'', seguir:false, manos:false,
-  atInicio:false, atTemp:false, atAlarma:false, atRec:false, atajos:'', web:true, aFondo:false,
+  atInicio:false, atTemp:false, atAlarma:false, atRec:false, atajos:'', web:true, aFondo:false, claveClaude:'',
   vozId:'n:davefx', velocidad:1, tono:0.96, pausa:1.3, sonidos:true, tema:'cian', cara:'nucleo', escala:1, reloj:3,
   personalidad:'colega', largo:'normal', instrucciones:'',
   rapidos:'¿Qué tiempo hace hoy?\nNoticias de hoy\nTemporizador de 5 minutos\nMira esto\n¿Qué tengo apuntado?'}, leer('jv_cfg', {}));
@@ -913,8 +916,8 @@ function pensar(frase) {
   const previos = recientes(5000).map(m => m.role === 'user' ? {role:'user', content: m.content}
     : {role:'assistant', content: JSON.stringify({decir: m.content, acciones: m.acciones || []})});
   const messages = [{role:'system', content: instrucciones()}, ...previos, {role:'user', content: frase}];
-  return pedir(RAPIDOS, m => ({messages, response_format: {type:'json_object'}, temperature: 0.5, max_completion_tokens: 1200,
-    ...ajustesModelo(m, cfg.aFondo ? 'medium' : 'low')}), msg => leerJSON(msg.content || ''));
+  return cerebro(() => pensarConClaude(messages), () => pedir(RAPIDOS, m => ({messages, response_format: {type:'json_object'}, temperature: 0.5, max_completion_tokens: 1200,
+    ...ajustesModelo(m, cfg.aFondo ? 'medium' : 'low')}), msg => leerJSON(msg.content || '')));
 }
 
 /* ───────────── Texto de las respuestas ───────────── */
@@ -950,8 +953,8 @@ VOZ: la conclusión en 1 a 3 frases, para decirla en voz alta.
 ---
 La respuesta completa para leer en pantalla, clara y ordenada, con pasos o listas si ayudan. Sin LaTeX ni tablas.`;
   const messages = [{role:'system', content: sistema}, ...recientes(3000).map(({role, content}) => ({role, content})), {role:'user', content: frase}];
-  return pedir(SABIOS, m => ({messages, temperature: 0.4, max_completion_tokens: cfg.aFondo ? 4500 : 3500,
-    ...ajustesModelo(m, cfg.aFondo ? 'high' : 'medium')}), msg => dosPartes(msg.content), 90000);
+  return cerebro(() => expertoConClaude(messages), () => pedir(SABIOS, m => ({messages, temperature: 0.4, max_completion_tokens: cfg.aFondo ? 4500 : 3500,
+    ...ajustesModelo(m, cfg.aFondo ? 'high' : 'medium')}), msg => dosPartes(msg.content), 90000));
 }
 
 /* ───────────── Internet ───────────── */
@@ -967,9 +970,9 @@ const reglasBusqueda = () => `${quien()} Hoy es ${fechaLarga()}. Contesta a la p
 
 function buscarEnWeb(frase, consulta) {
   const messages = [{role:'system', content: reglasBusqueda()}, {role:'user', content: `Pregunta: ${frase}\nBúsqueda sugerida: ${consulta}\nCiudad: ${cfg.ciudad || 'no indicada'}`}];
-  return pedir(BUSCADORES, () => ({messages, tools: [{type:'browser_search'}], tool_choice: 'required', reasoning_effort: 'low',
+  return cerebro(() => buscarConClaude(messages), () => pedir(BUSCADORES, () => ({messages, tools: [{type:'browser_search'}], tool_choice: 'required', reasoning_effort: 'low',
     include_reasoning: false, temperature: 0.3, max_completion_tokens: 2048}),
-    msg => { const dice = limpiarVoz(msg.content); return dice ? {dice, fuentes: fuentesDe(msg)} : null; }, 60000);
+    msg => { const dice = limpiarVoz(msg.content); return dice ? {dice, fuentes: fuentesDe(msg)} : null; }, 60000));
 }
 
 // Si la búsqueda web no está disponible, al menos Wikipedia (gratis y sin clave)
@@ -985,7 +988,7 @@ async function buscarEnWikipedia(frase, consulta) {
 
 async function buscar(frase, consulta) {
   try { return await buscarEnWeb(frase, consulta); }
-  catch (e) { if (e.estado === 401) throw e; }
+  catch (e) { if (e.estado === 401 || e.deClaude) throw e; }
   try { return await buscarEnWikipedia(frase, consulta); }
   catch { return {dice: 'Ahora mismo no consigo buscarlo en internet, y prefiero no inventármelo.'}; }
 }
@@ -997,8 +1000,8 @@ VOZ: respuesta en 1 a 3 frases, para decirla en voz alta.
 ---
 Detalles para leer en pantalla solo si aportan algo; si no, déjalo vacío.`;
   const messages = [{role:'user', content: [{type:'text', text: texto}, {type:'image_url', image_url: {url: imagen}}]}];
-  return pedir(CON_VISTA, () => ({messages, reasoning_effort: 'none', reasoning_format: 'hidden', temperature: 0.3, max_completion_tokens: 1500}),
-    msg => dosPartes(msg.content), 60000);
+  return cerebro(() => verConClaude(imagen, texto), () => pedir(CON_VISTA, () => ({messages, reasoning_effort: 'none', reasoning_format: 'hidden', temperature: 0.3, max_completion_tokens: 1500}),
+    msg => dosPartes(msg.content), 60000));
 }
 
 function reducir(origen, ancho, alto) {
@@ -1363,6 +1366,95 @@ async function manosLibres() {
   if (!ocupado) ponEstado('reposo');
 }
 
+/* ───────────── Cerebro de pago: Claude (opcional) ───────────── */
+const CLAUDE_RAPIDO = 'claude-haiku-5-5', CLAUDE_LISTO = 'claude-sonnet-5-6';
+
+async function errorClaude(r) {
+  let detalle = ''; try { detalle = (await r.json()).error.message; } catch {}
+  const e = new Error(
+    r.status === 401 ? 'La clave de Claude no es válida. Revísala en Ajustes.' :
+    /credit balance|billing/i.test(detalle) || r.status === 402 ? 'Se ha acabado el saldo de la API de Claude. Recárgalo o borra esa clave en Ajustes.' :
+    r.status === 429 ? 'He llegado al límite de Claude. Espera un minuto.' :
+    `Claude ha respondido con el error ${r.status}. ${detalle}`.slice(0, 220));
+  e.estado = r.status; e.deClaude = true;
+  e.pasajero = r.status === 429 || r.status >= 500;
+  return e;
+}
+
+// Una petición completa; si una búsqueda larga se pausa, la continúa
+async function claude(modelo, {system, messages, max, esfuerzo = 'low', tools, plazo = 30000}) {
+  const mi = turno, hilo = [...messages], bloques = [];
+  for (let vuelta = 0; vuelta < 4; vuelta++) {
+    const c = new AbortController(), limite = setTimeout(() => c.abort(), plazo);
+    let r, j;
+    try {
+      r = await fetch('https://api.anthropic.com/v1/messages', {method: 'POST', signal: c.signal,
+        headers: {'content-type': 'application/json', 'x-api-key': cfg.claveClaude, 'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true'},
+        body: JSON.stringify({model: modelo, max_tokens: max, system, messages: hilo, output_config: {effort: esfuerzo}, ...(tools ? {tools} : {})})});
+      if (r.ok) j = await r.json();
+    } catch { const e = new Error('No consigo conectar con Claude.'); e.deClaude = e.pasajero = true; throw e; }
+    finally { clearTimeout(limite); }
+    if (!r.ok) throw await errorClaude(r);
+    bloques.push(...(j.content || []));
+    if (j.stop_reason === 'refusal') return {texto: 'Con eso no puedo ayudarte.', bloques};
+    if (j.stop_reason !== 'pause_turn' || mi !== turno) break;
+    hilo.push({role: 'assistant', content: j.content});
+  }
+  // La respuesta es el texto que viene después del último paso intermedio
+  let desde = 0;
+  bloques.forEach((b, i) => { if (/tool_use|tool_result/.test(b.type)) desde = i + 1; });
+  const texto = bloques.slice(desde).filter(b => b.type === 'text').map(b => b.text).join('').trim();
+  if (!texto) { const e = new Error('No me ha salido la respuesta. Repítemelo, por favor.'); e.deClaude = true; throw e; }
+  return {texto, bloques};
+}
+
+// Con clave de Claude usa Claude; si falla por algo pasajero, sigue con el gratis
+async function cerebro(conClaude, conGroq) {
+  if (!cfg.claveClaude) return conGroq();
+  try { return await conClaude(); }
+  catch (e) { if (e.pasajero) return conGroq(); throw e; }
+}
+
+function exigir(valor) {
+  if (valor) return valor;
+  const e = new Error('No me ha salido la respuesta. Repítemelo, por favor.'); e.deClaude = true; throw e;
+}
+
+async function pensarConClaude(messages) {
+  const [sistema, ...resto] = messages;
+  const {texto} = await claude(cfg.aFondo ? CLAUDE_LISTO : CLAUDE_RAPIDO, {system: sistema.content, messages: resto, max: 3000});
+  return exigir(leerJSON(texto));
+}
+
+async function expertoConClaude(messages) {
+  const [sistema, ...resto] = messages;
+  const {texto} = await claude(CLAUDE_LISTO, {system: sistema.content, messages: resto, max: cfg.aFondo ? 12000 : 8000,
+    esfuerzo: cfg.aFondo ? 'high' : 'medium', plazo: 120000});
+  return exigir(dosPartes(texto));
+}
+
+async function buscarConClaude(messages) {
+  const [sistema, ...resto] = messages;
+  const {texto, bloques} = await claude(cfg.aFondo ? CLAUDE_LISTO : CLAUDE_RAPIDO, {system: sistema.content, messages: resto, max: 4000,
+    tools: [{type: 'web_search_20250305', name: 'web_search', max_uses: 3}], plazo: 60000});
+  const citas = bloques.flatMap(b => b.citations || []);
+  const halladas = bloques.filter(b => b.type === 'web_search_tool_result' && Array.isArray(b.content)).flatMap(b => b.content);
+  const vistas = new Set(), fuentes = [];
+  for (const f of [...citas, ...halladas]) {
+    if (!/^https?:\/\//.test(f.url) || vistas.has(f.url)) continue;
+    vistas.add(f.url); fuentes.push({titulo: f.title || f.url, url: f.url});
+  }
+  return {dice: exigir(limpiarVoz(texto)), fuentes: fuentes.slice(0, 3)};
+}
+
+async function verConClaude(imagen, texto) {
+  const [, tipo, datos] = imagen.match(/^data:([^;]+);base64,(.+)$/);
+  const {texto: salida} = await claude(CLAUDE_LISTO, {max: 4000, plazo: 90000, messages: [{role: 'user', content: [
+    {type: 'image', source: {type: 'base64', media_type: tipo, data: datos}}, {type: 'text', text: texto}]}]});
+  return exigir(dosPartes(salida));
+}
+
 /* ───────────── Controles ───────────── */
 function pintarManos() {
   $('manos').classList.toggle('activo', cfg.manos);
@@ -1495,7 +1587,7 @@ function rellenarVoces() {
 }
 if (window.speechSynthesis) speechSynthesis.onvoiceschanged = rellenarVoces;
 
-const TEXTOS = ['clave','nombre','usuario','ciudad','atajos','rapidos','instrucciones','personalidad','largo','cara'];
+const TEXTOS = ['clave','claveClaude','nombre','usuario','ciudad','atajos','rapidos','instrucciones','personalidad','largo','cara'];
 const NUMEROS = ['velocidad','tono','pausa','escala','reloj'];
 const CASILLAS = ['seguir','sonidos','web','aFondo','atInicio','atTemp','atAlarma','atRec'];
 let temaElegido = cfg.tema;
@@ -1543,6 +1635,11 @@ function recoger() {
   TEXTOS.forEach(k => cfg[k] = $('f_' + k).value.trim());
   NUMEROS.forEach(k => cfg[k] = Number($('f_' + k).value));
   CASILLAS.forEach(k => cfg[k] = $('f_' + k).checked);
+  if (cfg.clave.startsWith('sk-ant-')) {   // pegada en la casilla equivocada
+    cfg.claveClaude = cfg.clave; cfg.clave = leer('jv_cfg', {}).clave || '';
+    if (cfg.clave.startsWith('sk-ant-')) cfg.clave = '';
+    $('f_clave').value = cfg.clave; $('f_claveClaude').value = cfg.claveClaude;
+  }
   cfg.vozId = $('f_vozId').value || 'n:davefx';
   cfg.tema = temaElegido;
   memoria = $('f_memoria').value.split('\n').map(l => l.trim()).filter(Boolean).slice(-40);
@@ -1579,6 +1676,7 @@ $('probarClave').onclick = async () => {
     try { await prueba(); lineas.push(`✓ ${nombre}`); }
     catch (e) { lineas.push(`✗ ${nombre}: ${e.message}`); }
   };
+  if (cfg.claveClaude) await probar('Claude (de pago)', () => claude(CLAUDE_RAPIDO, {max: 500, messages: [{role:'user', content:'Di solo: listo.'}]}));
   await probar('Cerebro', () => pensar('Di solo: listo.'));
   if (cfg.web) await probar('Internet', () => buscarEnWeb('¿Qué día es hoy?', 'fecha de hoy'));
   const c = document.createElement('canvas'); c.width = c.height = 128;
