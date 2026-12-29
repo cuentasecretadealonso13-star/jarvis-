@@ -7,101 +7,213 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Jarvis">
-<meta name="theme-color" content="#050a13">
+<meta name="theme-color" content="#04070c">
 <link rel="apple-touch-icon" href="icon.png">
 <title>Jarvis</title>
 <style>
-:root{--a:92,225,230;--acento:rgb(var(--a));--texto:#eaf5ff;--suave:#8fa7c0;--vidrio:rgba(18,34,56,.62);--borde:rgba(140,185,230,.16)}
+:root{color-scheme:dark;--a:92,225,230;--acento:rgb(var(--a));--texto:#eef5fc;--suave:#93a7bd;--vidrio:rgba(20,33,50,.55);--solido:#0b1420;--borde:rgba(170,200,232,.14);--r:22px;--arriba:calc(env(safe-area-inset-top) + 14px);--abajo:calc(env(safe-area-inset-bottom) + 14px)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:hidden;background:#04080f;color:var(--texto);font-family:-apple-system,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
-body::before{content:"";position:fixed;inset:0;background:radial-gradient(120% 90% at 50% 35%,rgba(var(--a),.07),transparent 60%),linear-gradient(180deg,#091424,#04080f 70%)}
-#cara{position:fixed;inset:0;width:100%;height:100%;touch-action:manipulation;cursor:pointer}
-button{font:inherit;color:var(--texto);background:var(--vidrio);border:1px solid var(--borde);border-radius:999px;padding:10px 18px;cursor:pointer;-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);white-space:nowrap}
+html,body{height:100%;overflow:hidden;background:#04070c;color:var(--texto);font-family:-apple-system,system-ui,sans-serif;-webkit-user-select:none;user-select:none}
+[hidden]{display:none!important}
+button{font:inherit;color:var(--texto);background:var(--vidrio);border:1px solid var(--borde);border-radius:999px;padding:10px 18px;cursor:pointer;white-space:nowrap;transition:background .18s,border-color .18s,color .18s,transform .12s}
 button:active{transform:scale(.96)}
-button.activo{border-color:var(--acento);color:var(--acento);background:rgba(var(--a),.12)}
-button[hidden],[hidden]{display:none!important}
-svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,a:focus-visible{outline:2px solid var(--acento);outline-offset:2px}
+button.activo{border-color:rgba(var(--a),.6);color:var(--acento);background:rgba(var(--a),.13)}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none;flex:none}
+input,select,textarea{font:inherit;font-size:16px;color:var(--texto);background:rgba(4,10,18,.6);border:1px solid var(--borde);border-radius:13px;padding:11px 14px;width:100%;-webkit-user-select:text;user-select:text}
+textarea{resize:vertical;line-height:1.45}
+::placeholder{color:#7489a0}
+
+/* Fondos */
+#fondo{position:fixed;inset:0;overflow:hidden;background:linear-gradient(180deg,#0a1422,#04070c 72%)}
+#fondo i{position:absolute;width:90vmax;height:90vmax;border-radius:50%;opacity:0;will-change:transform}
+[data-fondo=aurora] #fondo i{opacity:1;animation:deriva 38s ease-in-out infinite alternate}
+#fondo i:nth-child(1){left:-30vmax;top:-46vmax;background:radial-gradient(closest-side,rgba(var(--a),.2),transparent)}
+#fondo i:nth-child(2){right:-36vmax;top:-10vmax;background:radial-gradient(closest-side,rgba(104,96,220,.2),transparent);animation-duration:51s!important;animation-direction:alternate-reverse!important}
+#fondo i:nth-child(3){left:0;bottom:-66vmax;background:radial-gradient(closest-side,rgba(var(--a),.13),transparent);animation-duration:64s!important}
+@keyframes deriva{to{transform:translate(16vmax,9vmax) scale(1.14)}}
+[data-fondo=degradado] #fondo{background:radial-gradient(120% 90% at 50% 38%,rgba(var(--a),.13),transparent 62%),linear-gradient(180deg,#0a1424,#04070c 70%)}
+[data-fondo=cuadricula] #fondo{background:radial-gradient(80% 70% at 50% 40%,transparent,#04070c),repeating-linear-gradient(0deg,rgba(var(--a),.1) 0 1px,transparent 1px 44px),repeating-linear-gradient(90deg,rgba(var(--a),.1) 0 1px,transparent 1px 44px),#060c15}
+[data-fondo=estrellas] #fondo{background:radial-gradient(90% 60% at 70% 12%,rgba(74,66,160,.22),transparent),linear-gradient(200deg,#070b18,#030509)}
+[data-fondo=negro] #fondo{background:#000}
+#cara{position:fixed;inset:0;width:100%;height:100%;touch-action:manipulation;cursor:pointer}
+#noche{position:fixed;inset:0;z-index:50;pointer-events:none;background:rgba(26,9,0,.42);mix-blend-mode:multiply;opacity:0;transition:opacity 1.5s}
+body.noche #noche{opacity:1}body.noche{filter:none}
+
+/* Cabecera */
 .redondo{width:46px;height:46px;padding:0;display:inline-flex;align-items:center;justify-content:center;flex:none}
-header{position:fixed;top:0;left:0;right:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:12px;
-  padding:calc(env(safe-area-inset-top) + 14px) 20px 0;pointer-events:none;transition:opacity .8s}
-header>*{pointer-events:auto}
-#hora{font-size:36px;font-weight:200;line-height:1;font-variant-numeric:tabular-nums}
-#fecha,#clima{font-size:13px;color:var(--suave);margin-top:4px}
-#estado{margin-top:6px;color:var(--suave);font-size:14px;letter-spacing:.03em;padding:8px 16px;border:1px solid var(--borde);border-radius:999px;background:var(--vidrio);text-align:center;max-width:52vw}
-#estado::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--punto,var(--acento));box-shadow:0 0 9px var(--punto,var(--acento));margin-right:9px;vertical-align:1px}
+body>header{position:fixed;top:0;left:0;right:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:12px;padding:var(--arriba) 20px 0;pointer-events:none;transition:opacity .8s}
+body>header>*{pointer-events:auto}
+#hora{font-size:44px;font-weight:200;line-height:1;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+[data-reloj=grueso] #hora{font-family:ui-rounded,-apple-system,system-ui,sans-serif;font-weight:700}
+[data-reloj=digital] #hora{font-family:ui-monospace,Menlo,monospace;font-weight:500;font-size:38px}
+[data-reloj=elegante] #hora{font-family:ui-serif,Georgia,serif;font-weight:400}
+#fecha,#clima{font-size:14px;color:var(--suave);margin-top:5px}
+#fecha::first-letter{text-transform:uppercase}
+#estado{margin-top:4px;color:#c3d3e3;font-size:14px;padding:9px 17px;border:1px solid var(--borde);border-radius:999px;background:var(--vidrio);text-align:center;max-width:44vw}
+#estado::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--punto,var(--acento));margin-right:9px;vertical-align:0}
 body[data-estado=escuchando]{--punto:#6ef3a5}body[data-estado=pensando]{--punto:#ffc857}
+body[data-estado=pensando] #estado::before,body[data-estado=escuchando] #estado::before{animation:late 1s ease-in-out infinite}
+@keyframes late{50%{transform:scale(1.55);opacity:.55}}
 .arriba{display:flex;gap:8px;justify-content:flex-end;align-items:center}
 #manos{height:46px;display:inline-flex;align-items:center;gap:8px;padding:0 16px;font-size:14px}
-.abajo{position:fixed;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:10px;
-  padding:0 18px calc(env(safe-area-inset-bottom) + 14px);pointer-events:none;transition:opacity .8s}
+
+/* Tarjetas de los lados */
+.lado{position:fixed;top:calc(var(--arriba) + 96px);width:264px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 372px);transition:opacity .8s}
+#izquierda{left:20px}#derecha{right:20px;top:calc(var(--arriba) + 66px);max-height:calc(100vh - 342px)}
+.tarjeta{background:var(--vidrio);border:1px solid var(--borde);border-radius:var(--r);padding:15px 16px;-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);min-height:0;overflow:hidden;flex:0 1 auto;display:flex;flex-direction:column}
+button.tarjeta{flex:none;width:100%;text-align:left;white-space:normal}
+.tarjeta h3{font-size:14px;font-weight:600;color:#c3d3e3;display:flex;justify-content:space-between;align-items:center;margin-bottom:9px}
+.tarjeta h3 button{padding:3px 11px;font-size:13px;font-weight:500;color:var(--acento);background:transparent}
+.tiempo{display:flex;align-items:center;gap:12px}
+.tiempo svg{width:44px;height:44px;color:var(--acento);stroke-width:1.5}
+.tiempo b{font-size:38px;font-weight:300;line-height:1;font-variant-numeric:tabular-nums}
+.tiempo span{font-size:13px;color:var(--suave);line-height:1.4}
+.curva{width:100%;height:58px;margin-top:10px;stroke-width:2;color:var(--acento)}
+.curva text{fill:var(--suave);stroke:none;font-size:10px}
+.lista{list-style:none;display:flex;flex-direction:column;gap:2px;overflow:auto}
+.lista li{display:flex;align-items:center;gap:10px;font-size:15px;line-height:1.35;padding:6px 0;min-width:0}
+.lista li>span{flex:1;min-width:0;overflow-wrap:anywhere}
+.lista small{display:block;color:var(--suave);font-size:12.5px}
+.lista .marca{width:24px;height:24px;padding:0;border-radius:50%;border:1.8px solid rgba(var(--a),.65);background:transparent;flex:none;position:relative}
+.lista .marca::after{content:"";position:absolute;inset:-9px}
+.lista .hecha{color:var(--suave);text-decoration:line-through}.lista .hecha .marca{background:rgba(var(--a),.75)}
+.lista .quitar{background:transparent;border:0;color:var(--suave);padding:6px 8px;font-size:14px}
+.vacio{color:var(--suave);font-size:14px;line-height:1.45}
+
+/* Parte de abajo */
+.abajo{position:fixed;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:center;gap:11px;padding:0 18px var(--abajo);pointer-events:none;transition:opacity .8s}
 .abajo>*{pointer-events:auto}
+#saludo{font-size:calc(clamp(18px,2.2vw,22px)*var(--escala,1));font-weight:300;text-align:center;color:#d5e2ef;max-width:720px;line-height:1.4}
+#respuesta:not(:empty)~#saludo,#dicho:not(:empty)~#saludo{display:none}
 #dicho{color:var(--suave);font-size:15px;text-align:center;max-width:760px}
-#respuesta{font-size:calc(clamp(19px,2.5vw,25px)*var(--escala,1));line-height:1.4;text-align:center;max-width:820px;max-height:22vh;overflow:auto;-webkit-user-select:text;user-select:text;font-weight:300}
-#dicho:empty,#respuesta:empty,#timers:empty,#fuentes:empty,#accion:empty{display:none}
+#respuesta{font-size:calc(clamp(19px,2.5vw,25px)*var(--escala,1));line-height:1.42;text-align:center;max-width:820px;max-height:24vh;overflow:auto;-webkit-user-select:text;user-select:text;font-weight:300}
+#dicho:empty,#respuesta:empty,#timers:empty,#fuentes:empty,#accion:empty,#rapidos:empty,#saludo:empty{display:none}
 #timers,#accion,#fuentes{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
-#timers button{font-size:14px;font-variant-numeric:tabular-nums}
+.chip{font-size:14px;font-variant-numeric:tabular-nums;border-color:rgba(var(--a),.5);color:var(--acento);background:rgba(var(--a),.12);padding:9px 14px}
+.chip i{font-style:normal;margin-left:10px;opacity:.7}
 #accion a{display:inline-block;background:var(--acento);color:#04121c;font-weight:600;text-decoration:none;border-radius:999px;padding:13px 26px}
-#fuentes a{font-size:13px;color:var(--suave);border:1px solid var(--borde);border-radius:999px;padding:5px 12px;text-decoration:none}
-#descarga{font-size:13px;color:var(--acento);border:1px solid var(--borde);border-radius:999px;padding:5px 14px;background:var(--vidrio)}
+#fuentes a{font-size:13px;color:var(--suave);border:1px solid var(--borde);border-radius:999px;padding:6px 13px;text-decoration:none;background:var(--vidrio)}
+#descarga{font-size:13px;color:var(--acento);border:1px solid var(--borde);border-radius:999px;padding:6px 14px;background:var(--vidrio)}
 #rapidos{display:flex;gap:8px;max-width:100%;overflow-x:auto;scrollbar-width:none;padding:2px}
 #rapidos::-webkit-scrollbar{display:none}
-#rapidos button{font-size:14px;padding:8px 15px;color:#cfe2f5;flex:none}
-.barra{display:flex;gap:8px;align-items:center;width:min(780px,100%);padding:8px;border-radius:999px;background:var(--vidrio);border:1px solid var(--borde);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px)}
-.barra button{border-color:transparent;background:rgba(255,255,255,.06);-webkit-backdrop-filter:none;backdrop-filter:none}
-#micro{width:56px;height:56px;background:var(--acento);color:#03121b;box-shadow:0 0 24px rgba(var(--a),.45)}
-#micro svg{width:26px;height:26px;stroke-width:2}
-body[data-estado=escuchando] #micro{background:#6ef3a5;box-shadow:0 0 30px rgba(110,243,165,.6)}
+#rapidos button{font-size:14.5px;padding:9px 16px;color:#d3e1ef;flex:none}
+#rapidos.sugeridas button{border-color:rgba(var(--a),.42);color:var(--texto)}
+.barra{display:flex;gap:8px;align-items:center;width:min(780px,100%);padding:8px;border-radius:999px;background:rgba(18,30,46,.78);border:1px solid var(--borde);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px)}
+.barra button{border-color:transparent;background:rgba(255,255,255,.07)}
+#micro{width:58px;height:58px;background:var(--acento);color:#03121b}
+#micro svg{width:27px;height:27px;stroke-width:2}
+body[data-estado=escuchando] #micro{background:#6ef3a5}
 form#escribir{display:flex;gap:8px;flex:1;min-width:0;align-items:center}
-input,select,textarea{font:inherit;font-size:16px;color:var(--texto);background:rgba(8,18,32,.8);border:1px solid var(--borde);border-radius:14px;padding:12px 16px;width:100%;-webkit-user-select:text;user-select:text}
 #texto{border:0;background:transparent;padding:10px 6px;min-width:0;outline:none}
-dialog{margin:auto;width:min(720px,95vw);height:min(720px,92vh);color:var(--texto);background:#081222;border:1px solid var(--borde);border-radius:26px;padding:0;overflow:hidden}
-dialog[open]{display:flex;flex-direction:column}
-dialog::backdrop{background:rgba(1,4,10,.7);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
-.cabeza{padding:20px 22px 12px;border-bottom:1px solid var(--borde)}
-.cabeza h2{font-size:21px;font-weight:600;margin-bottom:12px}
-.pestanas{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
-.pestanas button{font-size:14px;padding:8px 16px}
-.cuerpo{flex:1;overflow:auto;padding:4px 22px 18px;-webkit-overflow-scrolling:touch}
-.pie{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding:14px 22px;border-top:1px solid var(--borde)}
-#guardar{background:var(--acento);color:#04121c;font-weight:600;border:0;padding:11px 30px}
-label{display:block;margin-top:16px;font-size:14px;color:var(--suave)}
-label input,label select,label textarea{margin-top:7px;color:var(--texto)}
-label.check{display:flex;gap:12px;align-items:center;color:var(--texto);font-size:15px}
-label.check input{width:22px;height:22px;margin:0;flex:none;accent-color:var(--acento)}
-input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--acento);height:34px}
-.fila{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
-.colores{display:flex;gap:12px;flex-wrap:wrap;margin-top:10px}
-.colores button{width:42px;height:42px;padding:0;border:3px solid transparent}
-.colores button.elegido{border-color:#fff;box-shadow:0 0 16px currentColor}
-details{margin-top:16px;border:1px solid var(--borde);border-radius:14px;padding:12px 16px}
-summary{cursor:pointer;color:var(--acento)}
-details ol{margin:10px 0 0 20px;line-height:1.55;font-size:15px}
-.nota{font-size:13px;color:var(--suave);margin-top:8px;line-height:1.45}
-#panel{position:fixed;z-index:5;left:50%;transform:translateX(-50%);width:min(820px,94vw);top:calc(env(safe-area-inset-top) + 82px);
-  max-height:48vh;display:flex;flex-direction:column;background:rgba(8,17,32,.95);border:1px solid var(--borde);border-radius:22px;padding:14px 22px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
-#panel>button{align-self:flex-end;padding:6px 14px;font-size:14px}
-#panelTexto{overflow:auto;line-height:1.55;font-size:calc(17px*var(--escala,1));-webkit-user-select:text;user-select:text;-webkit-overflow-scrolling:touch}
-#panelTexto p{margin:8px 0}#panelTexto h3{margin:14px 0 6px;color:var(--acento);font-size:1.05em}
+
+/* Ajustes */
+dialog{margin:auto;color:var(--texto);background:var(--solido);border:1px solid var(--borde);border-radius:28px;padding:0;overflow:hidden}
+dialog::backdrop{background:rgba(1,4,9,.72)}
+#ajustes{width:min(1000px,96vw);height:min(800px,94vh);max-width:none;max-height:none}
+#ajustes[open]{display:grid;grid-template-columns:232px 1fr;grid-template-rows:auto 1fr}
+.menu{grid-row:1/3;background:rgba(255,255,255,.028);border-right:1px solid var(--borde);padding:20px 12px 14px;display:flex;flex-direction:column;gap:12px;min-height:0}
+.menu h2{font-size:23px;font-weight:650;padding:0 10px}
+.menu nav{display:flex;flex-direction:column;gap:2px;overflow:auto;flex:1;scrollbar-width:none}
+.menu nav button{display:flex;align-items:center;gap:12px;background:transparent;border-color:transparent;border-radius:13px;padding:11px 12px;font-size:15.5px;text-align:left;color:#c9d8e6}
+.menu nav button.activo{background:rgba(var(--a),.14);color:var(--acento)}
+#version{font-size:12.5px;color:var(--suave);padding:0 12px}
+.titulo{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 24px 12px}
+.titulo h2{font-size:21px;font-weight:600}
+#guardar{background:var(--acento);color:#04121c;font-weight:600;border:0;padding:10px 26px}
+.cuerpo{overflow:auto;padding:4px 24px 28px;-webkit-overflow-scrolling:touch;min-height:0}
+.grupo{border:1px solid var(--borde);border-radius:18px;background:rgba(255,255,255,.025);margin-bottom:16px;overflow:hidden}
+.grupo>h3{font-size:15px;font-weight:600;padding:15px 18px 0}
+.grupo>.nota{padding:4px 18px 0}
+.campo{display:block;padding:13px 18px;font-size:15.5px}
+.campo+.campo{border-top:1px solid rgba(170,200,232,.08)}
+.campo>span{display:block}
+.campo small{display:block;color:var(--suave);font-size:13.5px;line-height:1.45;margin-top:3px}
+.campo input:not([type=checkbox]):not([type=range]):not([type=color]),.campo select,.campo textarea{margin-top:9px}
+.interruptor{display:flex;align-items:center;justify-content:space-between;gap:18px;cursor:pointer}
+input[type=checkbox]{-webkit-appearance:none;appearance:none;width:52px;height:31px;border-radius:99px;border:0;background:rgba(150,175,205,.25);position:relative;flex:none;padding:0;cursor:pointer;transition:background .2s}
+input[type=checkbox]::after{content:"";position:absolute;width:27px;height:27px;left:2px;top:2px;border-radius:50%;background:#fff;transition:transform .2s}
+input[type=checkbox]:checked{background:var(--acento)}input[type=checkbox]:checked::after{transform:translateX(21px)}
+.rango>span{display:flex;justify-content:space-between}.rango b{font-weight:500;color:var(--acento);font-variant-numeric:tabular-nums}
+input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--acento);height:34px;margin-top:4px}
+.segmento{display:flex;gap:4px;margin-top:10px;background:rgba(3,8,15,.55);border-radius:14px;padding:4px;overflow-x:auto;scrollbar-width:none}
+.segmento button{flex:1 0 auto;border-color:transparent;background:transparent;border-radius:11px;padding:9px 13px;font-size:14.5px;color:#c3d3e3}
+.segmento button.elegido{background:rgba(var(--a),.2);color:var(--texto);font-weight:600}
+.colores{display:flex;gap:11px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.colores button,.colores label{width:44px;height:44px;padding:0;border:3px solid transparent;border-radius:50%;flex:none;background-clip:padding-box}
+.colores .elegido{border-color:#fff}
+.colores label{background:conic-gradient(#ff6b6b,#ffd166,#6ef3a5,#5ce1e6,#8a8cff,#ff78be,#ff6b6b);position:relative;overflow:hidden;cursor:pointer}
+.colores input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;padding:0;cursor:pointer}
+.caras,.fondos{display:grid;grid-template-columns:repeat(auto-fill,minmax(126px,1fr));gap:10px;margin-top:12px}
+.caras button,.fondos button{border-radius:17px;padding:8px 8px 10px;font-size:14px;background:rgba(3,8,15,.55);white-space:normal}
+.caras canvas{width:100%;aspect-ratio:4/3;display:block;margin-bottom:4px}
+.caras .elegido,.fondos .elegido{border-color:var(--acento);background:rgba(var(--a),.11);color:var(--texto)}
+.fila{display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.nota{font-size:13.5px;color:var(--suave);line-height:1.5}
+#resClave{white-space:pre-line;flex-basis:100%}#resClave:empty,#usos:empty,#estadoVoz:empty{display:none}
+.peligro{color:#ff9c9c;border-color:rgba(255,120,120,.4)}
+details{padding:13px 18px}summary{cursor:pointer;color:var(--acento)}details ol{margin:10px 0 0 20px;line-height:1.55;font-size:15px}
+
+/* Hojas y panel lateral */
+#hoja{width:min(760px,95vw);max-height:88vh}
+#hoja[open]{display:flex;flex-direction:column}
+#hojaCuerpo{overflow:auto;padding:2px 24px 26px}
+#hojaCuerpo h3{font-size:15px;font-weight:600;margin:18px 0 10px;color:#c3d3e3}
+.rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
+.rejilla button{border-radius:18px;padding:16px;display:flex;flex-direction:column;align-items:flex-start;gap:12px;font-size:15.5px;text-align:left;white-space:normal;line-height:1.25;background:rgba(255,255,255,.045)}
+.rejilla svg{width:26px;height:26px;color:var(--acento)}
+.ejemplos{display:flex;flex-wrap:wrap;gap:8px}.ejemplos button{white-space:normal;text-align:left;border-radius:18px;font-size:14.5px;background:rgba(255,255,255,.045)}
+.dias{display:flex;flex-direction:column}
+.dias div{display:grid;grid-template-columns:104px 30px 1fr auto;gap:14px;align-items:center;padding:11px 0;border-top:1px solid rgba(170,200,232,.09);font-size:15.5px}
+.dias div:first-child{border:0}.dias svg{color:var(--acento);width:28px;height:28px}.dias span{color:var(--suave);font-size:14px}.dias b{font-weight:500;font-variant-numeric:tabular-nums}
+#panel{position:fixed;z-index:5;left:50%;transform:translateX(-50%);width:min(860px,94vw);top:calc(var(--arriba) + 62px);max-height:56vh;display:flex;flex-direction:column;background:var(--solido);border:1px solid var(--borde);border-radius:26px;padding:14px 24px 20px;box-shadow:0 24px 60px rgba(0,0,0,.5)}
+.botonera{display:flex;gap:8px;justify-content:flex-end;margin-bottom:6px}.botonera button{padding:7px 15px;font-size:14px}
+#panelTexto{overflow:auto;line-height:1.58;font-size:calc(17px*var(--escala,1));-webkit-user-select:text;user-select:text;-webkit-overflow-scrolling:touch}
+#panelTexto p{margin:8px 0;max-width:70ch}#panelTexto h3{margin:16px 0 6px;font-size:1.1em}
 #panelTexto pre{background:#050b14;border:1px solid var(--borde);border-radius:12px;padding:12px;overflow:auto;font-size:14px;margin:8px 0}
 #panelTexto code{font-family:ui-monospace,Menlo,monospace}
-#cajon{position:fixed;z-index:6;top:0;right:0;bottom:0;width:min(430px,92vw);background:rgba(7,15,28,.97);border-left:1px solid var(--borde);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px);transform:translateX(105%);transition:transform .28s ease;visibility:hidden}
-#cajon.abierto{transform:none;visibility:visible}
-#cajon header{position:static;display:flex;justify-content:space-between;align-items:center;padding:0 0 12px;pointer-events:auto}
+#cajon{position:fixed;z-index:6;top:0;right:0;bottom:0;width:min(440px,100vw);background:var(--solido);border-left:1px solid var(--borde);display:flex;flex-direction:column;gap:12px;padding:calc(env(safe-area-inset-top) + 16px) 16px var(--abajo);transform:translateX(105%);transition:transform .28s ease,visibility .28s;visibility:hidden}
+#cajon.abierto{transform:none;visibility:visible;box-shadow:-30px 0 70px rgba(0,0,0,.45)}
+#cajon>header{display:flex;gap:8px;align-items:center}
+#cajon>header .segmento{flex:1;margin:0}
+#cajon>section{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
+#cajon .anadir{display:flex;gap:8px;flex-wrap:wrap}#cajon .anadir input,#cajon .anadir select{flex:1 1 130px;width:auto;min-width:0}
+#cajon .anadir #n_cuando{flex-basis:210px}h2:focus{outline:0}#cajon .anadir button{background:var(--acento);color:#04121c;font-weight:600;border:0}
+#cajon .lista{flex:1}#cajon .lista li{border-bottom:1px solid rgba(170,200,232,.08);padding:10px 0;font-size:16px}
+#cajon .lista h4{font-size:14px;font-weight:600;color:var(--acento);margin:14px 0 2px}#cajon .lista h4::first-letter{text-transform:uppercase}
 #mensajes{flex:1;overflow:auto;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
-#mensajes p{max-width:88%;padding:10px 14px;border-radius:18px;line-height:1.45;font-size:15px;white-space:pre-wrap;-webkit-user-select:text;user-select:text}
-#mensajes .user{align-self:flex-end;background:rgba(var(--a),.18);border-bottom-right-radius:5px}
-#mensajes .assistant{align-self:flex-start;background:rgba(255,255,255,.07);border-bottom-left-radius:5px}
-#visor{position:fixed;inset:0;z-index:8;background:#04080f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
-#video{max-width:90vw;max-height:70vh;border-radius:24px;border:1px solid var(--acento)}
-#video.espejo{transform:scaleX(-1)}
-#cuenta{font-size:24px}
-body.dormido header,body.dormido .abajo{opacity:0;pointer-events:none}
-body.dormido header>*,body.dormido .abajo>*{pointer-events:none}
-@media (max-width:620px){header{grid-template-columns:auto 1fr;gap:6px}#estado{order:3;grid-column:1/-1;justify-self:center;max-width:90vw}#manos span{display:none}#hora{font-size:28px}#fecha,#clima{font-size:11px}.barra{gap:4px;padding:6px}.barra .redondo{width:40px;height:40px}#micro{width:48px;height:48px}}
-@media (max-height:540px){#respuesta{font-size:17px;max-height:16vh}#rapidos{display:none}}
+#mensajes p{padding:11px 15px;border-radius:19px;line-height:1.46;font-size:15.5px;white-space:pre-wrap;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+#mensajes div{max-width:90%}#mensajes .user{align-self:flex-end}#mensajes .assistant{align-self:flex-start}
+#mensajes .user p{background:rgba(var(--a),.2);border-bottom-right-radius:6px}#mensajes .assistant p{background:rgba(255,255,255,.07);border-bottom-left-radius:6px}
+#mensajes .pie{display:flex;gap:2px;align-items:center;font-size:12.5px;color:var(--suave)}#mensajes .pie button{background:transparent;border:0;color:var(--suave);font-size:13px;padding:6px 9px}
+#mensajes h4{align-self:center;font-size:13px;font-weight:500;color:var(--suave);margin:8px 0 2px}
+#brindis{position:fixed;z-index:60;left:50%;bottom:calc(var(--abajo) + 100px);transform:translateX(-50%);background:#e9f3fb;color:#07131f;border-radius:999px;padding:11px 20px;font-size:15px;font-weight:500;max-width:90vw;text-align:center}
+#visor{position:fixed;inset:0;z-index:8;background:#04070c;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+#video{max-width:90vw;max-height:70vh;border-radius:24px;border:1px solid var(--acento)}#video.espejo{transform:scaleX(-1)}#cuenta{font-size:24px}
+body.dormido>header,body.dormido .abajo,body.dormido .lado{opacity:0;pointer-events:none}body.dormido>header>*,body.dormido .abajo>*,body.dormido .lado>*{pointer-events:none}
+
+body.conTiempo #clima{display:none}
+@media (max-width:999px){ /* iPad en vertical: las tarjetas pasan arriba, en dos columnas */
+  .lado,#derecha{top:calc(var(--arriba) + 92px);width:calc(50% - 26px);max-height:226px}
+  #izquierda .avisosTarjeta{display:none}
+}
+@media (max-width:760px){
+  .lado{display:none}body.conTiempo #clima{display:block}
+  body>header{grid-template-columns:auto 1fr;gap:8px;padding-left:14px;padding-right:14px}#estado{order:3;grid-column:1/-1;justify-self:center;max-width:90vw}
+  .arriba{gap:5px}.arriba .redondo{width:40px;height:40px}#manos{width:40px;height:40px;padding:0;justify-content:center}#manos span{display:none}#hora{font-size:29px!important}#fecha,#clima{font-size:11.5px}
+  .abajo{padding-left:12px;padding-right:12px}.barra{gap:4px;padding:6px}.barra .redondo{width:40px;height:40px}#micro{width:48px;height:48px}
+  #ajustes{width:100vw;height:100vh;border-radius:0;border:0}
+  #ajustes[open]{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto 1fr;padding-top:env(safe-area-inset-top)}
+  .menu{grid-row:auto;border-right:0;padding:10px 12px 6px;border-bottom:1px solid var(--borde)}.menu>h2,#version{display:none}
+  .menu nav{flex-direction:row}.menu nav button{padding:9px 13px;gap:8px;font-size:14.5px;flex:none}.titulo{padding:14px 16px 10px}.cuerpo{padding:0 14px 28px}
+  .dias div{grid-template-columns:82px 26px 1fr auto;gap:9px}
+}
+@media (max-height:640px) and (min-width:761px){.lado{display:none}body.conTiempo #clima{display:block}#respuesta{font-size:17px;max-height:18vh}#saludo{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body data-estado="reposo">
+<div id="fondo" aria-hidden="true"><i></i><i></i><i></i></div>
 <canvas id="cara" role="button" aria-label="Toca para hablar"></canvas>
 
 <header>
@@ -109,15 +221,21 @@ body.dormido header>*,body.dormido .abajo>*{pointer-events:none}
   <div id="estado">Toca para hablar</div>
   <div class="arriba">
     <button id="manos"><svg viewBox="0 0 24 24"><path d="M4 10v4M8 6v12M12 3v18M16 7v10M20 10v4"/></svg><span>Manos libres</span></button>
-    <button id="abrirCajon" class="redondo" aria-label="Conversación"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12Z"/></svg></button>
-    <button id="abrirAjustes" class="redondo" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.6"/><circle cx="8" cy="17" r="2.6"/></svg></button>
+    <button id="silencio" class="redondo"></button>
+    <button id="abrirMas" class="redondo" aria-label="Todo lo que puedo hacer"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="6.500" height="6.500" rx="2"/><rect x="13.500" y="4" width="6.500" height="6.500" rx="2"/><rect x="4" y="13.500" width="6.500" height="6.500" rx="2"/><rect x="13.500" y="13.500" width="6.500" height="6.500" rx="2"/></svg></button>
+    <button id="abrirCajon" class="redondo" aria-label="Conversación, tareas, avisos y notas"><svg viewBox="0 0 24 24"><path d="M21 12a8 8 0 0 1-11.600 7.100L4 20.500l1.400-4.600A8 8 0 1 1 21 12Z"/></svg></button>
+    <button id="abrirAjustes" class="redondo" aria-label="Ajustes"><svg viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.600"/><circle cx="8" cy="17" r="2.600"/></svg></button>
   </div>
 </header>
+
+<aside id="izquierda" class="lado" aria-label="Tiempo y avisos"></aside>
+<aside id="derecha" class="lado" aria-label="Tareas"></aside>
 
 <div class="abajo">
   <div id="timers"></div>
   <p id="dicho"></p>
   <p id="respuesta" aria-live="polite"></p>
+  <p id="saludo"></p>
   <div id="fuentes"></div>
   <div id="accion"></div>
   <div id="descarga" hidden></div>
@@ -125,96 +243,56 @@ body.dormido header>*,body.dormido .abajo>*{pointer-events:none}
   <div class="barra">
     <button type="button" id="micro" class="redondo" aria-label="Hablar"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
     <form id="escribir">
-      <input id="texto" placeholder="Escribe aquí…" autocomplete="off" enterkeyhint="send">
-      <button type="button" id="mirar" class="redondo" aria-label="Mirar con la cámara"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.600 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
-      <button type="button" id="foto" class="redondo" aria-label="Enviar una foto"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.6"/><path d="m4 17 5-4 4 3 3-3 4 4"/></svg></button>
+      <input id="texto" placeholder="Escribe aquí…" autocomplete="off" enterkeyhint="send" aria-label="Escribe tu mensaje">
+      <button type="button" id="mirar" class="redondo" aria-label="Mirar con la cámara"><svg viewBox="0 0 24 24"><path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg></button>
+      <button type="button" id="foto" class="redondo" aria-label="Enviar una foto"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.600"/><path d="m4 17 5-4 4 3 3-3 4 4"/></svg></button>
       <button class="redondo" aria-label="Enviar"><svg viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></svg></button>
     </form>
   </div>
 </div>
 
-<div id="panel" hidden><button type="button" id="cerrarPanel">Cerrar</button><div id="panelTexto"></div></div>
-<aside id="cajon" aria-label="Conversación"><header><b>Conversación</b><button type="button" id="cerrarCajon">Cerrar</button></header><div id="mensajes"></div></aside>
-<div id="visor" hidden><video id="video" playsinline muted></video><p id="cuenta"></p><button type="button" id="cancelarVisor">Cancelar</button></div>
-<input type="file" id="archivo" accept="image/*" hidden>
+<div id="panel" hidden><div class="botonera"><button type="button" id="copiarPanel">Copiar</button><button type="button" id="cerrarPanel">Cerrar</button></div><div id="panelTexto"></div></div>
 
-<dialog id="ajustes">
-  <div class="cabeza">
-    <h2>Ajustes <small class="nota">versión 3.2</small></h2>
-    <nav class="pestanas">
-      <button type="button" data-ir="general">General</button>
-      <button type="button" data-ir="voz">Voz</button>
-      <button type="button" data-ir="aspecto">Aspecto</button>
-      <button type="button" data-ir="cerebro">Cerebro</button>
-      <button type="button" data-ir="atajos">Atajos</button>
-    </nav>
-  </div>
-  <div class="cuerpo">
-    <section data-pestana="general">
-      <label>Clave de Groq (empieza por gsk_)
-        <input id="f_clave" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
-      </label>
-      <label>Clave de Claude (opcional y de pago, empieza por sk-ant-)
-        <input id="f_claveClaude" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
-      </label>
-      <div class="fila"><button type="button" id="probarClave">Comprobar todo</button><span id="resClave" class="nota" style="white-space:pre-line"></span></div>
-      <p class="nota">Gratis en console.groq.com → API Keys. La clave se guarda solo en este iPad. Tu voz, tus frases, las fotos que le enseñes y lo que sabe de ti se envían a Groq para contestar. Si pones la clave de Claude, lo que piensa y busca se envía a Anthropic (Groq sigue entendiendo tu voz).</p>
-      <label>Nombre del asistente<input id="f_nombre"></label>
-      <label>Cómo te llama<input id="f_usuario" placeholder="Tu nombre, o «señor»"></label>
-      <label>Tu ciudad (para el tiempo)<input id="f_ciudad" placeholder="Ej.: Sevilla"></label>
-      <p class="nota" id="usos"></p>
-    </section>
-    <section data-pestana="voz">
-      <label>Voz<select id="f_vozId"></select></label>
-      <div class="fila"><button type="button" id="probarVoz">Probar voz</button><span id="estadoVoz" class="nota"></span></div>
-      <p class="nota">Las voces de hombre se descargan una vez (unos 90 MB, mejor con wifi) y después se generan en el propio iPad.</p>
-      <label>Velocidad: <b id="v_velocidad"></b><input type="range" id="f_velocidad" min="0.8" max="1.35" step="0.05"></label>
-      <label>Tono (izquierda más grave): <b id="v_tono"></b><input type="range" id="f_tono" min="0.82" max="1.12" step="0.02"></label>
-      <label>Cuánto espera cuando te callas: <b id="v_pausa"></b><input type="range" id="f_pausa" min="0.7" max="2.6" step="0.1"></label>
-      <label class="check"><input type="checkbox" id="f_seguir"> Conversación: volver a escuchar tras contestar</label>
-      <label class="check"><input type="checkbox" id="f_sonidos"> Sonido al empezar y terminar de escuchar</label>
-    </section>
-    <section data-pestana="aspecto">
-      <label>Color</label><div class="colores" id="colores"></div>
-      <label>Cara<select id="f_cara"><option value="nucleo">Núcleo de energía</option><option value="cara">Cara con ojos y boca</option><option value="ondas">Ondas</option></select></label>
-      <label>Tamaño de la letra<select id="f_escala"><option value="0.88">Pequeña</option><option value="1">Normal</option><option value="1.2">Grande</option><option value="1.4">Muy grande</option></select></label>
-      <label>Reloj de reposo (pantalla tranquila)<select id="f_reloj"><option value="0">Nunca</option><option value="1">Tras 1 minuto</option><option value="3">Tras 3 minutos</option><option value="10">Tras 10 minutos</option></select></label>
-      <label>Botones rápidos (uno por línea; déjalo vacío para quitarlos)<textarea id="f_rapidos" rows="5"></textarea></label>
-    </section>
-    <section data-pestana="cerebro">
-      <label>Personalidad<select id="f_personalidad"><option value="colega">Colega listo</option><option value="mayordomo">Mayordomo británico</option><option value="profesional">Serio y directo</option><option value="divertido">Divertido</option></select></label>
-      <label>Respuestas<select id="f_largo"><option value="corto">Muy cortas</option><option value="normal">Normales</option><option value="detalle">Con más detalle</option></select></label>
-      <label>Instrucciones tuyas<textarea id="f_instrucciones" rows="3" maxlength="600" placeholder="Ej.: explícame las cosas fáciles, con un ejemplo"></textarea></label>
-      <label class="check"><input type="checkbox" id="f_web"> Buscar en internet cuando haga falta</label>
-      <label class="check"><input type="checkbox" id="f_aFondo"> Pensar siempre a fondo (más lento y gasta más cupo)</label>
-      <label>Lo que sé de ti (una cosa por línea; puedes editarlo)<textarea id="f_memoria" rows="5" placeholder="Me llamo…&#10;Me gusta…"></textarea></label>
-      <div class="fila"><button type="button" id="olvidar">Borrar conversación, notas y memoria</button></div>
-    </section>
-    <section data-pestana="atajos">
-      <p class="nota">Los atajos permiten que haga cosas en el iPad. Marca los que hayas creado.</p>
-      <label class="check"><input type="checkbox" id="f_atInicio"> Tengo el atajo «Jarvis Inicio»</label>
-      <label class="check"><input type="checkbox" id="f_atTemp"> Tengo el atajo «Jarvis Temporizador»</label>
-      <label class="check"><input type="checkbox" id="f_atAlarma"> Tengo el atajo «Jarvis Alarma»</label>
-      <label class="check"><input type="checkbox" id="f_atRec"> Tengo el atajo «Jarvis Recordatorio»</label>
-      <details>
-        <summary>Cómo crear esos atajos (app Atajos)</summary>
-        <p class="nota">En cada uno: botón +, añade la acción y ponle al atajo el nombre exacto. «Entrada del atajo» sale al tocar el campo, en las variables. Los nombres de las acciones pueden variar un poco según tu versión.</p>
-        <ol>
-          <li><b>Jarvis Inicio</b>: acción «Ir a la pantalla de inicio».</li>
-          <li><b>Jarvis Temporizador</b>: «Iniciar temporizador» y, como número de minutos, Entrada del atajo.</li>
-          <li><b>Jarvis Alarma</b>: «Crear alarma» y, como hora, Entrada del atajo.</li>
-          <li><b>Jarvis Recordatorio</b>: primero «Obtener fechas de la entrada» (de Entrada del atajo). Después «Añadir nuevo recordatorio»: texto = Entrada del atajo, aviso = Fechas.</li>
-        </ol>
-      </details>
-      <label>Otros atajos tuyos (uno por línea, «Nombre: para qué sirve»)<textarea id="f_atajos" rows="4" placeholder="Música: pone mi lista favorita&#10;Luz: enciende o apaga la luz"></textarea></label>
-    </section>
-  </div>
-  <div class="pie"><button type="button" id="guardar">Guardar</button></div>
+<aside id="cajon" aria-label="Conversación, tareas, avisos y notas">
+  <header>
+    <div class="segmento" id="cajonPestanas"><button type="button" data-hoja="chat">Chat</button><button type="button" data-hoja="tareas">Tareas</button><button type="button" data-hoja="avisos">Avisos</button><button type="button" data-hoja="notas">Notas</button></div>
+    <button type="button" id="cerrarCajon" class="redondo" aria-label="Cerrar">✕</button>
+  </header>
+  <section data-panel="chat">
+    <input id="buscarChat" type="search" placeholder="Buscar en la conversación" aria-label="Buscar en la conversación">
+    <div id="mensajes"></div>
+    <div class="fila"><button type="button" id="compartirChat">Guardar o compartir</button><button type="button" id="vaciarChat" class="peligro">Vaciar</button></div>
+  </section>
+  <section data-panel="tareas" hidden>
+    <form class="anadir" id="formTarea"><input id="n_tarea" placeholder="Nueva tarea" aria-label="Nueva tarea" autocomplete="off"><input id="n_lista" placeholder="Lista (tareas)" aria-label="Lista" list="listas" autocomplete="off" autocapitalize="off"><button>Añadir</button></form>
+    <datalist id="listas"></datalist><ul class="lista" id="verTareas"></ul>
+    <div class="fila"><button type="button" id="limpiarHechas">Quitar las hechas</button></div>
+  </section>
+  <section data-panel="avisos" hidden>
+    <form class="anadir" id="formAviso"><input id="n_aviso" placeholder="¿De qué te aviso?" aria-label="Aviso" autocomplete="off" style="flex-basis:100%"><input id="n_cuando" type="datetime-local" aria-label="Cuándo"><select id="n_repetir" aria-label="Repetir"></select><button>Añadir</button></form>
+    <ul class="lista" id="verAvisos"></ul><p class="nota">Suenan mientras Jarvis esté abierto en pantalla. Si estaba cerrado, te lo digo al abrirme.</p>
+  </section>
+  <section data-panel="notas" hidden>
+    <form class="anadir" id="formNota"><input id="n_nota" placeholder="Nueva nota" aria-label="Nueva nota" autocomplete="off"><button>Añadir</button></form>
+    <ul class="lista" id="verNotas"></ul>
+  </section>
+</aside>
+<div id="visor" hidden><video id="video" playsinline muted></video><p id="cuenta"></p><button type="button" id="cancelarVisor">Cancelar</button></div>
+<input type="file" id="archivo" accept="image/*" hidden><input type="file" id="copia" accept="application/json,.json" hidden>
+
+<dialog id="hoja"><div class="titulo"><h2 id="hojaTitulo" tabindex="-1" autofocus></h2><button type="button" id="cerrarHoja">Cerrar</button></div><div id="hojaCuerpo"></div></dialog>
+<dialog id="ajustes" aria-label="Ajustes">
+  <div class="menu"><h2>Ajustes</h2><input id="buscarAjuste" type="search" placeholder="Buscar un ajuste" aria-label="Buscar un ajuste"><nav id="secciones"></nav><div id="version"></div></div>
+  <div class="titulo"><h2 id="tituloSeccion" tabindex="-1" autofocus></h2><button type="button" id="guardar">Listo</button></div>
+  <div class="cuerpo" id="cuerpoAjustes"></div>
 </dialog>
+<div id="brindis" role="status" hidden></div>
+<div id="noche" aria-hidden="true"></div>
 <script>
 
+
 'use strict';
-const VERSION = '3.2';
+const VERSION = '4.0';
 const $ = id => document.getElementById(id);
 const dormir = ms => new Promise(r => setTimeout(r, ms));
 const leer = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
@@ -224,6 +302,10 @@ let cfg = Object.assign({clave:'', nombre:'Jarvis', usuario:'', ciudad:'', voz:'
   atInicio:false, atTemp:false, atAlarma:false, atRec:false, atajos:'', web:true, aFondo:false, claveClaude:'',
   vozId:'n:davefx', velocidad:1, tono:0.96, pausa:1.3, sonidos:true, tema:'cian', cara:'nucleo', escala:1, reloj:3,
   personalidad:'colega', largo:'normal', instrucciones:'',
+  colorPropio:'#5ce1e6', fondo:'aurora', tamCara:1, brillo:1, relojEstilo:'fino', segundos:false, noche:'auto', ahorro:false,
+  wTiempo:true, wTareas:true, wAvisos:true, saludo:true, sugerencias:true, trato:'tu', leerVoz:true, volumen:1,
+  sensibilidad:1, espera:7, palabras:'', tonoAviso:'suave', usoClaude:'siempre', nivelClaude:'equilibrado', limite:5,
+  resumenNoticias:true, rutinas:'Buenos días: resumen del día\nBuenas noches: pon sonido de lluvia 30 minutos; qué tengo mañana',
   rapidos:'¿Qué tiempo hace hoy?\nNoticias de hoy\nTemporizador de 5 minutos\nMira esto\n¿Qué tengo apuntado?'}, leer('jv_cfg', {}));
 let historial = leer('jv_hist', []);
 let notas = leer('jv_notas', []);
@@ -235,6 +317,12 @@ historial = historial.map(m => {
   try { return {role:'assistant', content: JSON.parse(m.content).decir || ''}; } catch { return m; }
 });
 let timers = leer('jv_timers', []);
+let tareas = leer('jv_tareas', []);    // {id, texto, lista, hecha}
+let avisos = leer('jv_avisos', []);    // {id, texto, cuando, repetir, alarma}
+let crono = leer('jv_crono', null);    // {inicio, llevo, corre}
+let nuevoId = Date.now();
+const guardarTareas = () => { guardarDato('jv_tareas', tareas); refrescar(); };
+const guardarAvisos = () => { avisos.sort((a, b) => a.cuando - b.cuando); guardarDato('jv_avisos', avisos); refrescar(); };
 
 let estado = 'reposo';   // reposo | escuchando | pensando | hablando
 let nivel = 0;           // volumen del micro, 0..1
@@ -249,11 +337,15 @@ function ponEstado(e, mensaje) {
   const porDefecto = {reposo: cfg.manos ? `Di «${cfg.nombre}»…` : 'Toca para hablar',
     escuchando:'Te escucho…', pensando:'Pensando…', hablando:'Toca para interrumpir'};
   $('estado').textContent = mensaje || porDefecto[e];
+  atenuarAmbiente();
 }
 
 /* ───────────── Cara ───────────── */
-const TEMAS = {cian:[92,225,230], azul:[96,165,255], violeta:[178,142,255], verde:[96,240,160], ambar:[255,178,64], rojo:[255,104,104], hielo:[210,230,255]};
-const lienzo = $('cara'), g = lienzo.getContext('2d');
+const TEMAS = {cian:[92,225,230], azul:[96,165,255], violeta:[178,142,255], verde:[96,240,160], ambar:[255,178,64], rojo:[255,104,104], hielo:[210,230,255],
+  rosa:[255,120,190], naranja:[255,140,80], oro:[240,205,110], menta:[140,255,214], lima:[190,242,90]};
+const colorTema = () => cfg.tema === 'propio' ? (cfg.colorPropio.match(/[\da-f]{2}/gi) || ['5c','e1','e6']).map(x => parseInt(x, 16)) : TEMAS[cfg.tema] || TEMAS.cian;
+const lienzo = $('cara'), pantalla = lienzo.getContext('2d');
+let g = pantalla;
 let W = 0, H = 0, R = 0, ultimaActividad = Date.now();
 const despertar = () => { ultimaActividad = Date.now(); };
 ['pointerdown', 'keydown'].forEach(e => addEventListener(e, despertar, true));
@@ -262,13 +354,13 @@ function medir() {
   const d = Math.min(devicePixelRatio || 1, 2);
   W = innerWidth; H = innerHeight;
   lienzo.width = W * d; lienzo.height = H * d;
-  g.setTransform(d, 0, 0, d, 0, 0);
+  pantalla.setTransform(d, 0, 0, d, 0, 0);
   R = Math.min(W * 0.27, H * 0.19);
 }
 addEventListener('resize', medir); medir();
 
 function colorMeta() {
-  const base = TEMAS[cfg.tema] || TEMAS.cian;
+  const base = colorTema();
   if (estado === 'escuchando') return [110, 243, 165];
   if (estado === 'pensando') return [255, 200, 87];
   if (estado === 'hablando') return base.map(c => c + (255 - c) * 0.25);
@@ -277,7 +369,7 @@ function colorMeta() {
 
 let color = [...TEMAS.cian], parpadeo = 0, proximoParpadeo = 2, apertura = 1, anterior = 0, giro = 0, fuerza = 0;
 const PARTICULAS = Array.from({length: 46}, (_, i) => ({a: i * 2.39996, r: 1.02 + ((i * 37) % 53) / 100, v: 0.05 + ((i * 17) % 23) / 190, t: 0.8 + (i % 4) * 0.55}));
-const rgb = a => `rgba(${color[0]|0},${color[1]|0},${color[2]|0},${a})`;
+const rgb = a => `rgba(${color[0]|0},${color[1]|0},${color[2]|0},${Math.min(1, a * cfg.brillo)})`;
 
 function arco(cx, cy, radio, desde, largo, grosor, alfa) {
   g.beginPath(); g.arc(cx, cy, radio, desde, desde + largo);
@@ -374,18 +466,149 @@ function ondas(t, cx, cy) {
   }
 }
 
+const LETRAS = {fino: ['200', '-apple-system, system-ui, sans-serif'], grueso: ['700', 'ui-rounded, -apple-system, system-ui, sans-serif'], digital: ['500', 'ui-monospace, Menlo, monospace'], elegante: ['400', 'ui-serif, Georgia, serif']};
 function relojReposo(t, cx, cy) {
+  cx += Math.sin(t / 47) * W * 0.03; cy += Math.cos(t / 61) * H * 0.03;   // se mueve un poco para no marcar la pantalla
   halo(cx, cy, R * 2.2, 0.07);
-  const ahora = new Date();
+  const ahora = new Date(), [peso, letra] = LETRAS[cfg.relojEstilo] || LETRAS.fino;
   g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.fillStyle = rgb(0.9); g.font = `200 ${Math.min(W * 0.24, H * 0.26)}px -apple-system, system-ui, sans-serif`;
+  g.fillStyle = rgb(0.9); g.font = `${peso} ${Math.min(W * 0.24, H * 0.26)}px ${letra}`;
   g.fillText(ahora.toLocaleTimeString('es-ES', {hour:'2-digit', minute:'2-digit'}), cx, cy);
+  const paso = Math.max(26, R * 0.24), bajo = cy + Math.min(W * 0.16, H * 0.18);
   g.fillStyle = 'rgba(160,185,210,.75)'; g.font = `300 ${Math.max(18, R * 0.16)}px -apple-system, system-ui, sans-serif`;
-  g.fillText([ahora.toLocaleDateString('es-ES', {weekday:'long', day:'numeric', month:'long'}), $('clima').textContent].filter(Boolean).join('  ·  '), cx, cy + Math.min(W * 0.16, H * 0.18));
+  g.fillText([ahora.toLocaleDateString('es-ES', {weekday:'long', day:'numeric', month:'long'}), $('clima').textContent].filter(Boolean).join('  ·  '), cx, bajo);
+  if (avisos[0]) { g.fillStyle = rgb(0.7); g.fillText(`${cuandoEs(avisos[0].cuando)}: ${avisos[0].texto}`.slice(0, 60), cx, bajo + paso); }
 }
 
-const CARAS = {nucleo, cara: rostro, ondas};
+// Esfera de puntos en 3D que se hincha con la voz
+const PUNTOS = Array.from({length: 520}, (_, i) => {
+  const y = 1 - (i + 0.5) / 260, r = Math.sqrt(1 - y * y), a = i * 2.39996;
+  return [Math.cos(a) * r, y, Math.sin(a) * r];
+});
+function esfera(t, cx, cy) {
+  halo(cx, cy, R * 2.3, 0.14 + fuerza * 0.16);
+  const c1 = Math.cos(giro * 0.7), s1 = Math.sin(giro * 0.7), c2 = Math.cos(0.35), s2 = Math.sin(0.35), menudo = R < 60;
+  for (let i = 0; i < PUNTOS.length; i += menudo ? 2 : 1) {
+    const [x, y, z] = PUNTOS[i];
+    const onda = Math.sin(x * 4 + t * 2.1) * Math.sin(y * 5 - t * 1.7) * Math.cos(z * 4 + t);
+    const k = 1 + onda * (0.05 + fuerza * 0.42);
+    const x1 = x * c1 + z * s1, z1 = z * c1 - x * s1, y1 = y * c2 - z1 * s2, z2 = z1 * c2 + y * s2;
+    const lejos = 1 / (1.55 - z2 * 0.42), px = cx + x1 * R * 1.5 * k * lejos, py = cy + y1 * R * 1.5 * k * lejos;
+    g.beginPath(); g.arc(px, py, Math.max(0.7, R * 0.0155 * lejos * lejos * 1.6 * (1 + fuerza * onda)), 0, 7);
+    g.fillStyle = rgb(0.24 + (z2 + 1) * 0.42); g.fill();
+  }
+  halo(cx, cy, R * 0.9, 0.3 + fuerza * 0.3);
+  arco(cx, cy, R * 1.62, giro * 0.6, 1.4, 1.4, 0.5); arco(cx, cy, R * 1.62, giro * 0.6 + Math.PI, 1.4, 1.4, 0.5);
+}
+
+// Remolino de partículas
+const alAzar = n => { const x = Math.sin(n * 127.1) * 43758.5453; return x - Math.floor(x); };
+const POLVO = Array.from({length: 620}, (_, i) => ({b: i % 3, r: alAzar(i + 1) ** 0.7, d: (alAzar(i + 700) + alAzar(i + 1400) - 1), v: alAzar(i + 2100) ** 2}));
+function galaxia(t, cx, cy) {
+  halo(cx, cy, R * 2.4, 0.13 + fuerza * 0.12);
+  const paso = R < 60 ? 3 : 1;
+  for (let i = 0; i < POLVO.length; i += paso) {
+    const p = POLVO[i], r = R * (0.16 + p.r * 1.62) * (1 + fuerza * 0.16 * Math.sin(t * 5 + p.r * 9));
+    const a = p.b * 2.094 + p.r * 4.6 + p.d * 1.05 - giro * (1.5 - p.r * 0.9);
+    g.beginPath(); g.arc(cx + Math.cos(a) * r, cy + Math.sin(a) * r * 0.62 + p.d * R * 0.05, Math.max(0.6, R * (0.007 + p.v * 0.017)), 0, 7);
+    g.fillStyle = rgb(1 - p.r * 0.62); g.fill();
+  }
+  const n = R * (0.2 + fuerza * 0.12), d = g.createRadialGradient(cx, cy, 0, cx, cy, n * 2.2);
+  d.addColorStop(0, 'rgba(255,255,255,.95)'); d.addColorStop(0.25, rgb(0.8)); d.addColorStop(1, rgb(0));
+  g.fillStyle = d; g.fillRect(cx - n * 2.2, cy - n * 2.2, n * 4.4, n * 4.4);
+}
+
+// Gota de luz líquida
+function liquido(t, cx, cy) {
+  halo(cx, cy, R * 2.4, 0.16 + fuerza * 0.16);
+  for (let capa = 3; capa >= 0; capa--) {
+    const base = R * (0.78 + capa * 0.15), mueve = 0.045 + fuerza * 0.2 + capa * 0.012;
+    g.beginPath();
+    for (let i = 0; i <= 72; i++) {
+      const a = i / 72 * Math.PI * 2;
+      const r = base * (1 + mueve * (Math.sin(a * 3 + t * (1.3 + capa * 0.2) + capa) + Math.sin(a * 5 - t * 1.9 + capa * 2) * 0.55 + Math.sin(a * 2 + t * 0.7) * 0.7));
+      const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+      i ? g.lineTo(x, y) : g.moveTo(x, y);
+    }
+    g.closePath();
+    if (capa) { g.lineWidth = 1.4; g.strokeStyle = rgb(0.6 - capa * 0.15); g.stroke(); continue; }
+    const d = g.createRadialGradient(cx - R * 0.28, cy - R * 0.34, R * 0.04, cx, cy, R);
+    d.addColorStop(0, 'rgba(255,255,255,.92)'); d.addColorStop(0.3, rgb(0.8)); d.addColorStop(0.8, rgb(0.3)); d.addColorStop(1, rgb(0.12));
+    g.fillStyle = d; g.fill();
+  }
+}
+
+// Cristal: un icosaedro de alambre que gira
+const VERT = (() => { const f = 1.618, v = []; for (const a of [-1, 1]) for (const b of [-f, f]) v.push([0, a, b], [a, b, 0], [b, 0, a]); return v.map(p => p.map(n => n / 1.902)); })();
+const ARISTAS = VERT.flatMap((p, i) => VERT.slice(i + 1).map((q, j) => [i, i + 1 + j, Math.hypot(p[0]-q[0], p[1]-q[1], p[2]-q[2])])).filter(a => a[2] < 1.06);
+function cristal(t, cx, cy) {
+  halo(cx, cy, R * 2.3, 0.14 + fuerza * 0.14);
+  for (const [tam, vel, alfa, grosor] of [[1.42, 0.5, 0.55, 1.4], [0.78 + fuerza * 0.3, -0.9, 1, 2.2]]) {
+    const a = giro * vel + 0.4, b = giro * vel * 0.6 + 0.5;
+    const pts = VERT.map(([x, y, z]) => {
+      const x1 = x * Math.cos(a) + z * Math.sin(a), z1 = z * Math.cos(a) - x * Math.sin(a), y1 = y * Math.cos(b) - z1 * Math.sin(b), z2 = z1 * Math.cos(b) + y * Math.sin(b);
+      const k = R * tam * (1 + fuerza * 0.1 * Math.sin(t * 8 + x * 5));
+      return [cx + x1 * k, cy + y1 * k, z2];
+    });
+    for (const [i, j] of ARISTAS) {
+      const hondo = (pts[i][2] + pts[j][2]) / 2;
+      g.beginPath(); g.moveTo(pts[i][0], pts[i][1]); g.lineTo(pts[j][0], pts[j][1]);
+      g.lineWidth = grosor; g.strokeStyle = rgb(alfa * (0.32 + (hondo + 1) * 0.32)); g.stroke();
+    }
+    for (const p of pts) { g.beginPath(); g.arc(p[0], p[1], Math.max(1, R * 0.018 * (1.4 + p[2] * 0.6)), 0, 7); g.fillStyle = rgb(alfa * (0.5 + p[2] * 0.4)); g.fill(); }
+  }
+  const n = R * (0.16 + fuerza * 0.16), d = g.createRadialGradient(cx, cy, 0, cx, cy, n * 2);
+  d.addColorStop(0, 'rgba(255,255,255,.95)'); d.addColorStop(0.35, rgb(0.7)); d.addColorStop(1, rgb(0));
+  g.fillStyle = d; g.fillRect(cx - n * 2, cy - n * 2, n * 4, n * 4);
+}
+
+// La cara se coloca y encoge sola para no taparse con la respuesta ni con las tarjetas
+let sitioY = 0, sitioR = 0, techo = 70, suelo = 0, miradoEn = 0;
+function acomodar(ms, dt) {
+  if (ms - miradoEn > 180) {
+    miradoEn = ms; suelo = document.querySelector('.abajo').getBoundingClientRect().top + 14;
+    const lados = [...document.querySelectorAll('.lado')].map(l => l.getBoundingClientRect());
+    techo = W < 1000 ? Math.max(W > 760 ? 90 : 150, ...lados.map(l => l.bottom)) + 6 : 62;
+  }
+  const alto = Math.max(120, suelo - techo), anillo = timers.some(t => t.total) ? 1.84 : 1.66;
+  const r = Math.min(R * cfg.tamCara, alto / 2 / anillo), y = techo + alto / 2;
+  if (!sitioR || Math.abs(sitioY - y) > H * 0.6) { sitioR = r; sitioY = y; }
+  const k = Math.min(1, dt * 5); sitioR += (r - sitioR) * k; sitioY += (y - sitioY) * k;
+}
+
+const CARAS = {nucleo, esfera, cristal, liquido, galaxia, cara: rostro, ondas};
+const NOMBRES_CARAS = {nucleo:'Núcleo', esfera:'Esfera', cristal:'Cristal', liquido:'Líquido', galaxia:'Galaxia', cara:'Rostro', ondas:'Ondas'};
+
+// Dibuja una cara en otro lienzo pequeño (las miniaturas de Ajustes)
+function miniatura(cual, lienzoMini, t) {
+  const antes = [g, W, H, R, fuerza];
+  g = lienzoMini.getContext('2d'); W = lienzoMini.width; H = lienzoMini.height; R = H * 0.26;
+  fuerza = 0.16 + 0.12 * Math.sin(t * 2.4);
+  g.clearRect(0, 0, W, H); g.lineCap = 'round';
+  CARAS[cual](t, W / 2, H / 2);
+  [g, W, H, R, fuerza] = antes;
+}
+
+const ESTRELLAS = Array.from({length: 150}, (_, i) => [(i * 0.7548) % 1, (i * 0.5698) % 1, 0.4 + ((i * 37) % 19) / 14, i]);
+function pintarEstrellas(t) {
+  for (const [x, y, r, i] of ESTRELLAS) {
+    g.beginPath(); g.arc((x + t * 0.0012 * r) % 1 * W, y * H, r, 0, 7);
+    g.fillStyle = `rgba(214,230,255,${0.18 + 0.32 * Math.abs(Math.sin(t * 0.5 + i))})`; g.fill();
+  }
+}
+
+// Anillo que se va cerrando con el temporizador más próximo
+function anilloTemporizador(cx, cy) {
+  const t = timers.filter(x => x.total).sort((a, b) => a.fin - b.fin)[0];
+  if (!t) return;
+  const queda = Math.max(0, Math.min(1, (t.fin - Date.now()) / t.total)), radio = R * 1.78;
+  arco(cx, cy, radio, 0, 7, 4, 0.12);
+  arco(cx, cy, radio, -Math.PI / 2, Math.PI * 2 * queda, 4, 0.95);
+}
+let vuelta = 0;
 function dibujar(ms) {
+  requestAnimationFrame(dibujar);
+  if (cfg.ahorro && ++vuelta % 2) return;
   const t = ms / 1000, dt = Math.min(0.05, Math.max(0, t - anterior)); anterior = t;
   const meta = colorMeta();
   color = color.map((c, i) => c + (meta[i] - c) * Math.min(1, dt * 6));
@@ -403,9 +626,15 @@ function dibujar(ms) {
   document.body.classList.toggle('dormido', dormido);
   g.clearRect(0, 0, W, H);
   g.lineCap = 'round';
-  if (dormido) relojReposo(t, W / 2, H * 0.47);
-  else (CARAS[cfg.cara] || nucleo)(t, W / 2, H * 0.39 + Math.sin(t * 1.3) * R * 0.02);
-  requestAnimationFrame(dibujar);
+  if (cfg.fondo === 'estrellas') pintarEstrellas(t);
+  if (dormido) relojReposo(t, W / 2, H * 0.45);
+  else if (!$('ajustes').open) {
+    acomodar(ms, dt);
+    const previo = R, cx = W / 2, cy = sitioY + Math.sin(t * 1.3) * R * 0.02;
+    R = sitioR;
+    (CARAS[cfg.cara] || nucleo)(t, cx, cy); anilloTemporizador(cx, cy);
+    R = previo;
+  } else if (seccionAbierta === 'aspecto') document.querySelectorAll('canvas[data-mini]').forEach(l => miniatura(l.dataset.mini, l, t));
 }
 
 /* ───────────── Audio ───────────── */
@@ -548,7 +777,7 @@ function pintarDescarga(p) {
   $('descarga').hidden = p === null;
   if (p !== null) $('descarga').textContent = `Descargando la voz… ${p} %`;
   const n = vozNeural();
-  $('estadoVoz').textContent = p !== null ? `Descargando… ${p} %`
+  if ($('estadoVoz')) $('estadoVoz').textContent = p !== null ? `Descargando… ${p} %`
     : vozError ? `No se pudo cargar: ${vozError}. Mientras, uso la voz del iPad.`
     : n && vozLista === n.id ? '✓ Voz lista' : '';
 }
@@ -589,7 +818,7 @@ function frasesDe(texto) {
   return partes;
 }
 
-let analizador = null, fuentesSonando = [];
+let ganancia = null, analizador = null, fuentesSonando = [];
 function volumenVoz() {
   if (!analizador || !fuentesSonando.length) return null;
   const m = new Float32Array(analizador.fftSize); analizador.getFloatTimeDomainData(m);
@@ -606,7 +835,8 @@ function callarNeural() {
 
 function hablarNeural(texto) {
   const voz = vozNeural(), a = audio();
-  if (!analizador) { analizador = a.createAnalyser(); analizador.fftSize = 512; analizador.connect(a.destination); }
+  if (!analizador) { analizador = a.createAnalyser(); analizador.fftSize = 512; ganancia = a.createGain(); analizador.connect(ganancia).connect(a.destination); }
+  ganancia.gain.value = cfg.volumen;
   callarNeural();
   const mio = trabajo;
   return new Promise((bien, mal) => {
@@ -649,16 +879,16 @@ function hablarSistema(texto, fin) {
   partes.forEach((p, i) => {
     const u = new SpeechSynthesisUtterance(p.trim());
     const v = elegirVoz(); if (v) u.voice = v;
-    u.lang = v ? v.lang : 'es-ES'; u.rate = cfg.velocidad; u.pitch = vozNeural() ? 0.8 : cfg.tono;
+    u.lang = v ? v.lang : 'es-ES'; u.rate = cfg.velocidad; u.volume = Math.min(1, cfg.volumen); u.pitch = vozNeural() ? 0.8 : cfg.tono;
     if (i === partes.length - 1) u.onend = acabar;
     u.onerror = acabar;
     speechSynthesis.speak(u);
   });
 }
 
-function hablar(texto) {
+function hablar(texto, siempre) {
   return new Promise(resolver => {
-    if (!texto) return resolver();
+    if (!texto || !(cfg.leerVoz || siempre)) { cerrarMic(); return resolver(); }
     cerrarMic(); sesion('playback');   // que suene aunque el iPad esté en silencio
     if (finHabla) finHabla();
     let hecho = false;
@@ -673,6 +903,24 @@ function hablar(texto) {
   });
 }
 
+// Dice algo en otro idioma con la voz del iPad para ese idioma
+function hablarEn(texto, idioma) {
+  return new Promise(resolver => {
+    if (!window.speechSynthesis || !cfg.leerVoz) return resolver();
+    sesion('playback'); if (finHabla) finHabla();
+    let hecho = false;
+    const fin = () => { if (hecho) return; hecho = true; clearTimeout(limite); finHabla = null; ponEstado('reposo'); resolver(); };
+    const limite = setTimeout(fin, 4000 + texto.length * 130);
+    finHabla = () => { speechSynthesis.cancel(); fin(); };
+    ponEstado('hablando');
+    const u = new SpeechSynthesisUtterance(texto), v = speechSynthesis.getVoices().find(x => x.lang.toLowerCase().startsWith(idioma.toLowerCase()));
+    if (v) u.voice = v;
+    u.lang = v ? v.lang : idioma; u.rate = 0.92; u.volume = Math.min(1, cfg.volumen);
+    u.onend = u.onerror = fin;
+    speechSynthesis.speak(u);
+  });
+}
+
 function interrumpir() {
   turno++; forzar = false;
   if (captura) captura.cancelar();
@@ -682,12 +930,12 @@ function interrumpir() {
   ponEstado('reposo');
 }
 
-function tonos(lista, paso, largo, volumen) {
+function tonos(lista, paso, largo, volumen, forma = 'sine') {
   try {
     const a = audio();
     lista.forEach((hz, i) => {
       const o = a.createOscillator(), v = a.createGain(), t = a.currentTime + i * paso;
-      o.frequency.value = hz;
+      o.type = forma; o.frequency.value = hz;
       v.gain.setValueAtTime(0.0001, t); v.gain.exponentialRampToValueAtTime(volumen, t + 0.015);
       v.gain.exponentialRampToValueAtTime(0.0001, t + largo);
       o.connect(v).connect(a.destination); o.start(t); o.stop(t + largo + 0.02);
@@ -695,7 +943,12 @@ function tonos(lista, paso, largo, volumen) {
   } catch {}
 }
 const pitido = () => tonos([880, 1175, 880, 1175, 880, 1175], 0.32, 0.25, 0.35);
-const aviso = sube => { if (cfg.sonidos) tonos(sube ? [660, 990] : [990, 660], 0.06, 0.07, 0.08); };
+const TONOS = {suave: [660, 990, 'sine', 0.08], digital: [1318, 1760, 'square', 0.025], grave: [294, 440, 'triangle', 0.14], cristal: [1568, 2349, 'sine', 0.06]};
+const aviso = sube => {
+  if (!cfg.sonidos) return;
+  const [a, b, forma, v] = TONOS[cfg.tonoAviso] || TONOS.suave;
+  tonos(sube ? [a, b] : [b, a], 0.06, 0.08, v, forma);
+};
 
 /* ───────────── Micrófono ───────────── */
 let micro = null;
@@ -742,7 +995,7 @@ async function grabarFrase(espera, maximo = 20000) {
       const rms = Math.sqrt(s / muestras.length), t = performance.now();
       nivel = Math.min(1, rms * 9);
       piso = Math.min(piso * 1.01 + 0.00005, Math.max(rms, 0.002));
-      const umbral = Math.min(0.08, Math.max(0.015, piso * 3));
+      const umbral = Math.min(0.08, Math.max(0.015, piso * 3)) / cfg.sensibilidad;
       if (rms > umbral) {
         if (++seguidos >= 3 && !hayVoz) { hayVoz = true; ponEstado('escuchando'); }
         if (hayVoz) ultima = t;
@@ -763,7 +1016,8 @@ async function groq(ruta, {json, form, metodo = 'POST', plazo = 30000} = {}) {
   const cabeceras = {Authorization: 'Bearer ' + cfg.clave};
   if (json) cabeceras['Content-Type'] = 'application/json';
   const c = new AbortController(), limite = setTimeout(() => c.abort(), plazo);
-  try { return await fetch(BASE + ruta, {method: metodo, headers: cabeceras, body: json ? JSON.stringify(json) : form, signal: c.signal}); }
+  const enviar = () => fetch(BASE + ruta, {method: metodo, headers: cabeceras, body: json ? JSON.stringify(json) : form, signal: c.signal});
+  try { return await enviar().catch(async e => { if (e.name === 'AbortError') throw e; await dormir(500); return enviar(); }); }   // un corte breve se reintenta
   catch { throw new Error('No consigo conectar. Revisa la conexión a internet.'); }
   finally { clearTimeout(limite); }
 }
@@ -843,9 +1097,12 @@ const PERSONAS = {
   mayordomo: 'como un mayordomo británico: educadísimo, impecable y con ironía fina; si no sabes su nombre, llámale «señor»',
   profesional: 'serio, directo y preciso, sin bromas ni adornos',
   divertido: 'animado y con chispa, bromeando a menudo sin perder precisión',
+  sarcastico: 'irónico y mordaz, con pullas cariñosas, pero siempre útil',
+  profe: 'como un buen profesor: paciente, claro y con ejemplos; animas a pensar',
+  entrenador: 'como un entrenador: enérgico, motivador y exigente',
 };
 const LARGOS = {corto: 'Contesta muy breve: una frase, dos como mucho.', normal: '', detalle: 'Cuando aporte, explica un poco más, hasta 5 frases.'};
-const quien = () => `Eres ${cfg.nombre}, el asistente personal de ${cfg.usuario || 'tu usuario'} en su iPad. Hablas de ti en masculino, en español de España, ${PERSONAS[cfg.personalidad] || PERSONAS.colega}.`;
+const quien = () => `Eres ${cfg.nombre}, el asistente personal de ${cfg.usuario || 'tu usuario'} en su iPad. Hablas de ti en masculino, en español de España, ${PERSONAS[cfg.personalidad] || PERSONAS.colega}. Trátale de ${cfg.trato === 'usted' ? 'usted' : 'tú'}.`;
 // Lo más reciente que cabe: el plan gratis rechaza peticiones de más de 8.000 tokens
 function loUltimo(lista, maximo) {
   const salida = []; let total = 0;
@@ -858,8 +1115,10 @@ function loUltimo(lista, maximo) {
 }
 const sobreElUsuario = () => `Ahora es ${fechaLarga()}.
 Ciudad del usuario: ${cfg.ciudad || 'no indicada'}.
-Lo que sabes de él: ${loUltimo(memoria, 2500) || 'todavía nada'}.
-Sus notas: ${loUltimo(notas.map(n => n.slice(0, 300)), 1200) || 'ninguna'}.${cfg.instrucciones ? `\nCómo quiere que le respondas: ${cfg.instrucciones.slice(0, 600)}` : ''}`;
+Lo que sabes de él: ${loUltimo(memoria, 1800) || 'todavía nada'}.
+Sus notas: ${loUltimo(notas.map(n => n.slice(0, 250)), 700) || 'ninguna'}.
+Tareas pendientes: ${loUltimo(tareas.filter(t => !t.hecha).map(t => t.lista === 'tareas' ? t.texto : `[${t.lista}] ${t.texto}`), 600) || 'ninguna'}.
+Avisos puestos: ${loUltimo(avisos.slice(0, 8).map(a => `${a.texto} (${cuandoEs(a.cuando)}${a.repetir !== 'no' ? ', ' + a.repetir : ''})`), 400) || 'ninguno'}.${cfg.instrucciones ? `\nCómo quiere que le respondas: ${cfg.instrucciones.slice(0, 600)}` : ''}`;
 
 // Últimos mensajes que caben en «maximo» caracteres
 function recientes(maximo) {
@@ -881,9 +1140,9 @@ Temporizadores en marcha: ${enMarcha || 'ninguno'}.
 
 Entiende lo que quiere de verdad usando la conversación anterior («eso», «¿y mañana?»). Si falta un dato imprescindible, pregúntalo. Si se equivoca, corrígele con tacto. Nunca inventes.
 
-Responde SIEMPRE con un JSON: {"decir":"texto","acciones":[]}
+Responde SIEMPRE con un JSON: {"decir":"texto","acciones":[]${cfg.sugerencias ? ',"sugerencias":[]' : ''}}
 "decir" se lee en voz alta: natural, sin emojis ni formato, normalmente de 1 a 3 frases. ${LARGOS[cfg.largo] || ''}
-En "acciones" puedes poner varias, en orden, si pide varias cosas. Disponibles:
+${cfg.sugerencias ? '"sugerencias": 2 o 3 frases de 2 a 5 palabras que él podría decirte ahora para seguir.\n' : ''}En "acciones" puedes poner varias, en orden, si pide varias cosas. Disponibles:
 ${cfg.web ? '{"tipo":"buscar","consulta":"búsqueda completa"} → úsala SIEMPRE que dependa de información actual (noticias, resultados, precios, horarios, estrenos, cargos, versiones) o de un dato concreto del que no estés seguro.' : '(La búsqueda en internet está desactivada: si necesita datos actuales, dilo.)'}
 {"tipo":"experto"} → lo que exige pensar: problemas de mates o lógica, deberes, explicar algo difícil, planes, comparar, consejos con varios factores, redactar, recetas, código.
 {"tipo":"calcular","expresion":"250*1.21"} → cualquier cuenta (admite + - * / ^ % sqrt() y paréntesis).
@@ -892,11 +1151,22 @@ ${ultimaFoto ? '{"tipo":"misma_foto"} → sigue preguntando por la última image
 {"tipo":"olvidar","dato":"la entrada exacta de lo que sabes de él, o *"}
 {"tipo":"temporizador","minutos":número,"etiqueta":"texto"}
 {"tipo":"alarma","hora":"HH:MM"}
-{"tipo":"recordatorio","texto":"qué","cuando":"DD/MM/AAAA HH:MM"} → si falta el día o la hora, pregúntalo y no pongas la acción.
+{"tipo":"recordatorio","texto":"qué","cuando":"DD/MM/AAAA HH:MM","repetir":"no, diario, laborables o semanal"} → si falta la hora, pregúntala y no pongas la acción.
+{"tipo":"borrar_aviso","texto":"aviso o *"}
+{"tipo":"tarea","texto":"qué","lista":"tareas" o "compra" u otra} → una por cosa.
+{"tipo":"tarea_hecha","texto":"cuál"} {"tipo":"borrar_tarea","texto":"cuál o *"}
+{"tipo":"resumen"} → su resumen del día.
+{"tipo":"traducir","texto":"la frase YA traducida","idioma":"en, fr, de, it, pt, ja…"} → cómo se dice algo en otro idioma.
+{"tipo":"sonido","cual":"lluvia, mar, viento, fuego, ruido o parar","minutos":0}
+{"tipo":"enfoque","minutos":25,"descanso":5} → concentrarse o estudiar.
+{"tipo":"cronometro","orden":"empezar, parar o cero"}
+{"tipo":"azar","que":"moneda, dado o elegir","opciones":[]}
+{"tipo":"divisa","cantidad":1,"de":"EUR","a":"USD"}
+{"tipo":"ajuste","que":"tema","valor":"rojo"} → cambia cómo eres. ${ajustesPorVoz()}
 {"tipo":"tiempo","ciudad":"nombre","dia":0 hoy, 1 mañana, 2 pasado}
 {"tipo":"nota","texto":"qué apuntar"}
 {"tipo":"borrar_nota","texto":"nota o *"}
-{"tipo":"abrir","app":"youtube" o "mapas" o "google" o "whatsapp","consulta":"búsqueda, lugar o mensaje"}
+{"tipo":"abrir","app":"${Object.keys(SITIOS).join(', ')}","consulta":"búsqueda, lugar o mensaje"}
 {"tipo":"modo_ipad"} → quiere usar el iPad normal.
 {"tipo":"atajo","nombre":"nombre exacto","entrada":"texto"} Sus atajos: ${misAtajos().map(a => `«${a.nombre}» (${a.uso})`).join(', ') || 'ninguno'}.
 
@@ -909,7 +1179,7 @@ function leerJSON(t) {
   if (i >= 0 && f > i) { try { return JSON.parse(t.slice(i, f + 1)); } catch {} }
   return t && i < 0 ? {decir: t, acciones: []} : null;
 }
-const listaAcciones = obj => (Array.isArray(obj.acciones) ? obj.acciones : [obj.accion]).filter(a => a && a.tipo).slice(0, 6);
+const listaAcciones = obj => (Array.isArray(obj.acciones) ? obj.acciones : [obj.accion]).filter(a => a && a.tipo).slice(0, 10);
 
 // Primera pasada: entender la orden y decidir qué hacer
 function pensar(frase) {
@@ -917,7 +1187,7 @@ function pensar(frase) {
     : {role:'assistant', content: JSON.stringify({decir: m.content, acciones: m.acciones || []})});
   const messages = [{role:'system', content: instrucciones()}, ...previos, {role:'user', content: frase}];
   return cerebro(() => pensarConClaude(messages), () => pedir(RAPIDOS, m => ({messages, response_format: {type:'json_object'}, temperature: 0.5, max_completion_tokens: 1200,
-    ...ajustesModelo(m, cfg.aFondo ? 'medium' : 'low')}), msg => leerJSON(msg.content || '')));
+    ...ajustesModelo(m, cfg.aFondo ? 'medium' : 'low')}), msg => leerJSON(msg.content || '')), true);
 }
 
 /* ───────────── Texto de las respuestas ───────────── */
@@ -1066,6 +1336,14 @@ function calcular(expresion) {
 }
 
 /* ───────────── Acciones ───────────── */
+const SITIOS = {
+  youtube: ['YouTube', q => `https://www.youtube.com/results?search_query=${q}`], mapas: ['Mapas', q => `https://maps.apple.com/?q=${q}`],
+  google: ['Google', q => `https://www.google.com/search?q=${q}`], whatsapp: ['WhatsApp', q => `https://wa.me/?text=${q}`],
+  spotify: ['Spotify', q => `https://open.spotify.com/search/${q}`], netflix: ['Netflix', q => `https://www.netflix.com/search?q=${q}`],
+  amazon: ['Amazon', q => `https://www.amazon.es/s?k=${q}`], tiktok: ['TikTok', q => `https://www.tiktok.com/search?q=${q}`],
+  wikipedia: ['Wikipedia', q => `https://es.wikipedia.org/w/index.php?search=${q}`], correo: ['Correo', q => `mailto:?body=${q}`],
+  mensajes: ['Mensajes', q => `sms:&body=${q}`],
+};
 const enlaceAtajo = (nombre, entrada) =>
   `shortcuts://run-shortcut?name=${encodeURIComponent(nombre)}&input=text&text=${encodeURIComponent(entrada)}`;
 const atajo = (nombre, entrada) => ({dice: `Abro el atajo ${nombre}.`, boton: {texto: `Abrir atajo «${nombre}»`, url: enlaceAtajo(nombre, entrada), auto: true}});
@@ -1127,37 +1405,34 @@ async function unaAccion(a, frase) {
       const min = Number(a.minutos);
       if (!(min > 0)) return info('¿De cuántos minutos?');
       if (cfg.atTemp && Number.isInteger(min)) return atajo('Jarvis Temporizador', String(min));
-      timers.push({fin: Date.now() + min * 60000, etiqueta: String(a.etiqueta || 'Temporizador')});
+      timers.push({fin: Date.now() + min * 60000, total: min * 60000, etiqueta: String(a.etiqueta || 'Temporizador')});
       guardarDato('jv_timers', timers); pintarTimers();
       return hecho(`Temporizador de ${min.toLocaleString('es-ES')} ${min === 1 ? 'minuto' : 'minutos'} en marcha.`);
     }
     case 'alarma':
-      if (!cfg.atAlarma) return info('Para poner alarmas necesito el atajo «Jarvis Alarma». En Ajustes te explico cómo crearlo.');
-      if (!/^\d{1,2}:\d{2}$/.test(a.hora)) return info('¿A qué hora exactamente?');
+      if (!/^([01]?\d|2[0-3]):[0-5]\d$/.test(a.hora)) return info('¿A qué hora exactamente?');
+      if (!cfg.atAlarma) return info(ponerAlarma(a.hora));
       return atajo('Jarvis Alarma', a.hora);
     case 'recordatorio': {
       const completo = `${a.texto || ''} ${a.cuando || ''}`.trim();
-      if (cfg.atRec) return atajo('Jarvis Recordatorio', completo);
-      notas.push(completo); guardarDato('jv_notas', notas);
-      return info('Lo dejo en mis notas, pero no te avisará: falta crear el atajo «Jarvis Recordatorio».');
+      if (cfg.atRec && !(a.repetir && a.repetir !== 'no')) return atajo('Jarvis Recordatorio', completo);
+      return info(ponerAviso(a.texto, a.cuando, a.repetir));
     }
     case 'tiempo': return info(await elTiempo(a.ciudad || cfg.ciudad, a.dia));
     case 'nota':
-      if (a.texto) { notas.push(String(a.texto)); guardarDato('jv_notas', notas); }
+      if (a.texto) { notas.push(String(a.texto)); guardarDato('jv_notas', notas); refrescar(); }
       return hecho('Apuntado.');
     case 'borrar_nota': {
       const q = String(a.texto || '').toLowerCase(), antes = notas.length;
       if (q === '*') notas = []; else if (q) notas = notas.filter(n => !n.toLowerCase().includes(q));
-      guardarDato('jv_notas', notas);
+      guardarDato('jv_notas', notas); refrescar();
       return notas.length < antes ? hecho('Nota borrada.') : info('No he encontrado esa nota.');
     }
     case 'abrir': {
       const q = encodeURIComponent(a.consulta || '');
-      const sitios = {youtube:['YouTube', `https://www.youtube.com/results?search_query=${q}`], mapas:['Mapas', `https://maps.apple.com/?q=${q}`],
-        google:['Google', `https://www.google.com/search?q=${q}`], whatsapp:['WhatsApp', `https://wa.me/?text=${q}`]};
-      const s = sitios[a.app];
+      const s = Object.hasOwn(SITIOS, a.app) && SITIOS[a.app];
       if (!s) return info('Esa app todavía no sé abrirla. Puedes crear un atajo y añadirlo en Ajustes.');
-      return hecho(`Toca el botón para abrir ${s[0]}.`, {boton: {texto: `Abrir ${s[0]}`, url: s[1], auto: false}});
+      return hecho(`Toca el botón para abrir ${s[0]}.`, {boton: {texto: `Abrir ${s[0]}`, url: s[1](q), auto: false}});
     }
     case 'modo_ipad':
       if (cfg.atInicio) return atajo('Jarvis Inicio', '');
@@ -1167,11 +1442,11 @@ async function unaAccion(a, frase) {
       if (!mio) return info('No tengo ese atajo en mi lista. Añádelo en Ajustes.');
       return atajo(mio.nombre, String(a.entrada || ''));
     }
-    default: return hecho('');
+    default: return await masAcciones(a, frase, hecho, info) || hecho('');
   }
 }
 
-const ROTULOS = {buscar:'Buscando en internet…', experto:'Pensando a fondo…', misma_foto:'Mirando…', tiempo:'Mirando el tiempo…'};
+const ROTULOS = {buscar:'Buscando en internet…', experto:'Pensando a fondo…', misma_foto:'Mirando…', tiempo:'Mirando el tiempo…', resumen:'Preparando tu resumen…', divisa:'Mirando el cambio…'};
 async function ejecutar(obj, frase) {
   const mi = turno, partes = [];
   for (const a of listaAcciones(obj)) {
@@ -1182,34 +1457,9 @@ async function ejecutar(obj, frase) {
   const juntas = partes.map(p => p.dice).filter(Boolean).join(' ');
   const decir = (partes.some(p => p.propio) ? juntas : String(obj.decir || '').trim() || juntas) || 'Hecho.';
   return {decir, detalle: partes.map(p => p.detalle).filter(Boolean).join('\n\n'), botones: partes.map(p => p.boton).filter(Boolean),
-    fuentes: partes.flatMap(p => p.fuentes || []), internet: partes.some(p => p.internet)};
+    fuentes: partes.flatMap(p => p.fuentes || []), internet: partes.some(p => p.internet), traducciones: partes.map(p => p.traduccion).filter(Boolean),
+    sugerencias: Array.isArray(obj.sugerencias) ? obj.sugerencias.filter(s => typeof s === 'string' && s.trim()).map(s => s.trim().slice(0, 48)).slice(0, 3) : []};
 }
-
-/* ───────────── Temporizadores propios ───────────── */
-function pintarTimers() {
-  $('timers').replaceChildren(...timers.map((t, i) => {
-    const s = Math.max(0, Math.ceil((t.fin - Date.now()) / 1000));
-    const b = document.createElement('button');
-    b.className = 'chip activo';
-    b.textContent = `${t.etiqueta} · ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}  ✕`;
-    b.onclick = () => { timers.splice(i, 1); guardarDato('jv_timers', timers); pintarTimers(); };
-    return b;
-  }));
-}
-setInterval(async () => {
-  if (!timers.length) return;
-  const vencidos = timers.filter(t => t.fin <= Date.now());
-  if (vencidos.length && !ocupado) {
-    timers = timers.filter(t => t.fin > Date.now());
-    guardarDato('jv_timers', timers);
-    pintarTimers();
-    interrumpir(); ocupado = true; cerrarMic(); pitido();
-    $('respuesta').textContent = `Tiempo: ${vencidos.map(t => t.etiqueta).join(', ')}`;
-    await dormir(2000);
-    await hablar($('respuesta').textContent);
-    ocupado = false;
-  } else pintarTimers();
-}, 500);
 
 /* ───────────── Conversación ───────────── */
 function mostrarBotones(botones = []) {
@@ -1259,7 +1509,12 @@ async function avisar(mensaje) {
   await hablar(mensaje);
 }
 
-async function conversar(frase, {imagen, mirar} = {}) {
+async function conversar(frase, {imagen, mirar, directas, paso} = {}) {
+  if (!imagen && !mirar && !directas) {
+    const rutina = !paso && buscarRutina(frase);
+    if (rutina) return hacerRutina(rutina);
+    directas = ordenDirecta(frase);
+  }
   const mi = turno;
   ocupado = true;
   let lanzo = false;
@@ -1275,19 +1530,22 @@ async function conversar(frase, {imagen, mirar} = {}) {
       ultimaFoto = foto;
       res = await ejecutar({acciones: [{tipo: 'misma_foto'}]}, frase);
     } else {
-      const obj = await pensar(frase);
+      const obj = directas ? {acciones: directas} : await pensar(frase);
       if (mi !== turno) return false;
       acciones = listaAcciones(obj);
       res = await ejecutar(obj, frase);
     }
     if (mi !== turno) return false;
     const recuerdo = (res.internet ? '(de internet o de una foto) ' : '') + [res.decir, res.detalle].filter(Boolean).join('\n');
-    historial.push({role:'user', content: frase}, {role:'assistant', content: recuerdo.slice(0, 900), acciones});
-    historial = historial.slice(-20); guardarDato('jv_hist', historial);
+    historial.push({role:'user', content: frase}, {role:'assistant', content: recuerdo.slice(0, 900), acciones, t: Date.now()});
+    historial = historial.slice(-120); guardarDato('jv_hist', historial);
     despertar(); if ($('cajon').classList.contains('abierto')) pintarCajon();
+    pintarRapidos(res.sugerencias);
     mostrarBotones(res.botones); mostrarFuentes(res.fuentes);
     if (res.detalle) pintarDetalle(res.detalle);
-    await avisar(res.decir);
+    if (res.traducciones?.length && res.decir.startsWith('Se dice:')) $('respuesta').textContent = res.decir;   // lo dice solo la voz del otro idioma
+    else await avisar(res.decir);
+    for (const t of res.traducciones || []) { if (mi !== turno) return false; await hablarEn(t.texto, t.idioma); }
     if (mi !== turno) return false;
     if (res.botones.length) lanzo = true;
     if (res.botones.length === 1 && res.botones[0].auto) location.href = res.botones[0].url;
@@ -1301,7 +1559,7 @@ async function conversar(frase, {imagen, mirar} = {}) {
   return !lanzo;
 }
 
-async function escucharYResponder(espera = 7000) {
+async function escucharYResponder(espera = cfg.espera * 1000) {
   const mi = turno;
   ocupado = true;
   ponEstado('escuchando');
@@ -1335,6 +1593,7 @@ function extraerOrden(frase) {
   const nombre = sinTildes(cfg.nombre.split(' ')[0]);
   const validos = nombre === 'jarvis'
     ? ['jarvis','yarvis','jarbis','yarbis','harvis','charvis','jervis','yervis','garvis','jarvi','yarvi'] : [nombre];
+  cfg.palabras.split(/[,\n]/).map(sinTildes).filter(Boolean).forEach(p => validos.push(p));
   const palabras = frase.split(/\s+/);
   const i = palabras.findIndex(p => validos.includes(sinTildes(p)));
   if (i < 0) return null;
@@ -1374,6 +1633,21 @@ async function manosLibres() {
 /* ───────────── Cerebro de pago: Claude (opcional) ───────────── */
 const CLAUDE_RAPIDO = 'claude-haiku-5-5', CLAUDE_LISTO = 'claude-sonnet-5-6';
 
+// Modelo según lo que se quiera gastar
+const modeloClaude = dificil => cfg.nivelClaude === 'barato' ? CLAUDE_RAPIDO : cfg.nivelClaude === 'maximo' || cfg.aFondo || dificil ? CLAUDE_LISTO : CLAUDE_RAPIDO;
+
+// Gasto aproximado de este mes, en dólares por millón de palabras-trozo (entrada, salida) y por búsqueda
+const TARIFAS = {[CLAUDE_RAPIDO]: [0.1, 0.5], [CLAUDE_LISTO]: [2, 10]}, POR_BUSQUEDA = 0.01;
+const mesActual = () => new Date().toISOString().slice(0, 7);
+function gasto() { const g = leer('jv_gasto', {}); return g.mes === mesActual() ? g : {mes: mesActual(), usd: 0, n: 0}; }
+function contarGasto(modelo, uso) {
+  if (!uso) return;
+  const [entra, sale] = TARIFAS[modelo], g = gasto();
+  g.usd += ((uso.input_tokens || 0) * entra + (uso.output_tokens || 0) * sale) / 1e6 + (uso.server_tool_use?.web_search_requests || 0) * POR_BUSQUEDA;
+  g.n++; guardarDato('jv_gasto', g);
+}
+const limiteAlcanzado = () => cfg.limite > 0 && gasto().usd >= cfg.limite;
+
 async function errorClaude(r) {
   let detalle = ''; try { detalle = (await r.json()).error.message; } catch {}
   const e = new Error(
@@ -1401,7 +1675,7 @@ async function claude(modelo, {system, messages, max, esfuerzo = 'low', tools, p
         headers: {'content-type': 'application/json', 'x-api-key': cfg.claveClaude, 'anthropic-version': '2023-06-01',
           'anthropic-dangerous-direct-browser-access': 'true'},
         body: JSON.stringify({model: modelo, max_tokens: max, system, messages: hilo, output_config: {effort: esfuerzo}, ...(tools ? {tools} : {})})});
-      if (r.ok) j = await r.json();
+      if (r.ok) { j = await r.json(); contarGasto(modelo, j.usage); }
     } catch (x) {   // se enseña el motivo que da el iPad, para poder arreglarlo
       const e = new Error(`No consigo conectar con Claude (${x.name}: ${x.message}).`.slice(0, 220)); e.deClaude = e.pasajero = true; throw e;
     }
@@ -1421,8 +1695,8 @@ async function claude(modelo, {system, messages, max, esfuerzo = 'low', tools, p
 }
 
 // Con clave de Claude usa Claude; si falla por algo pasajero, sigue con el gratis
-async function cerebro(conClaude, conGroq) {
-  if (!cfg.claveClaude) return conGroq();
+async function cerebro(conClaude, conGroq, sencillo) {
+  if (!cfg.claveClaude || (sencillo && cfg.usoClaude === 'dificil') || limiteAlcanzado()) return conGroq();
   try { return await conClaude(); }
   catch (e) { if (e.pasajero) return conGroq(); throw e; }
 }
@@ -1434,20 +1708,20 @@ function exigir(valor) {
 
 async function pensarConClaude(messages) {
   const [sistema, ...resto] = messages;
-  const {texto} = await claude(cfg.aFondo ? CLAUDE_LISTO : CLAUDE_RAPIDO, {system: sistema.content, messages: resto, max: 3000});
+  const {texto} = await claude(modeloClaude(false), {system: sistema.content, messages: resto, max: 3000});
   return exigir(leerJSON(texto));
 }
 
 async function expertoConClaude(messages) {
   const [sistema, ...resto] = messages;
-  const {texto} = await claude(CLAUDE_LISTO, {system: sistema.content, messages: resto, max: cfg.aFondo ? 12000 : 8000,
+  const {texto} = await claude(modeloClaude(true), {system: sistema.content, messages: resto, max: cfg.aFondo ? 12000 : 8000,
     esfuerzo: cfg.aFondo ? 'high' : 'medium', plazo: 120000});
   return exigir(dosPartes(texto));
 }
 
 async function buscarConClaude(messages) {
   const [sistema, ...resto] = messages;
-  const {texto, bloques} = await claude(cfg.aFondo ? CLAUDE_LISTO : CLAUDE_RAPIDO, {system: sistema.content, messages: resto, max: 4000,
+  const {texto, bloques} = await claude(modeloClaude(false), {system: sistema.content, messages: resto, max: 4000,
     tools: [{type: 'web_search_20250305', name: 'web_search', max_uses: 3}], plazo: 60000});
   const citas = bloques.flatMap(b => b.citations || []);
   const halladas = bloques.filter(b => b.type === 'web_search_tool_result' && Array.isArray(b.content)).flatMap(b => b.content);
@@ -1461,21 +1735,342 @@ async function buscarConClaude(messages) {
 
 async function verConClaude(imagen, texto) {
   const [, tipo, datos] = imagen.match(/^data:([^;]+);base64,(.+)$/);
-  const {texto: salida} = await claude(CLAUDE_LISTO, {max: 4000, plazo: 90000, messages: [{role: 'user', content: [
+  const {texto: salida} = await claude(modeloClaude(true), {max: 4000, plazo: 90000, messages: [{role: 'user', content: [
     {type: 'image', source: {type: 'base64', media_type: tipo, data: datos}}, {type: 'text', text: texto}]}]});
   return exigir(dosPartes(salida));
 }
 
-/* ───────────── Controles ───────────── */
+/* ───────────── Avisos y alarmas (suenan mientras la app esté abierta) ───────────── */
+const REPETIR = {no: 'Una vez', diario: 'Cada día', laborables: 'De lunes a viernes', semanal: 'Cada semana'};
+const mismoDia = (a, b) => a.toDateString() === b.toDateString();
+function cuandoEs(ms) {
+  const d = new Date(ms), hoy = new Date(), manana = new Date(); manana.setDate(hoy.getDate() + 1);
+  const hora = d.toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'});
+  if (mismoDia(d, hoy)) return `hoy a las ${hora}`;
+  if (mismoDia(d, manana)) return `mañana a las ${hora}`;
+  return `${d.toLocaleDateString('es-ES', {weekday: 'long', day: 'numeric', month: 'long'})} a las ${hora}`;
+}
+function leerFecha(texto) {
+  const m = String(texto || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})\D+(\d{1,2}):(\d{2})/);
+  if (!m) return null;
+  const d = new Date(+m[3], +m[2] - 1, +m[1], +m[4], +m[5]);
+  return d.getDate() === +m[1] && d.getHours() === +m[4] ? d.getTime() : null;
+}
+function siguienteVez(a) {
+  const d = new Date(a.cuando);
+  do {
+    d.setDate(d.getDate() + (a.repetir === 'semanal' ? 7 : 1));
+  } while (d <= Date.now() || (a.repetir === 'laborables' && [0, 6].includes(d.getDay())));
+  return d.getTime();
+}
+function nuevoAviso(texto, cuando, repetir = 'no', alarma = false) {
+  repetir = Object.hasOwn(REPETIR, repetir) ? repetir : 'no';
+  avisos.push({id: ++nuevoId, texto: String(texto || 'Aviso').trim().slice(0, 140), cuando, repetir, alarma});
+  guardarAvisos();
+}
+function ponerAviso(texto, cuando, repetir) {
+  let ms = leerFecha(cuando);
+  if (!ms) return '¿Qué día y a qué hora te aviso?';
+  if (ms <= Date.now()) {
+    if (!repetir || repetir === 'no') return 'Esa hora ya ha pasado. ¿Cuándo te aviso?';
+    ms = siguienteVez({cuando: ms, repetir});
+  }
+  nuevoAviso(texto, ms, repetir);
+  return `Te avisaré ${cuandoEs(ms)}${repetir && repetir !== 'no' && REPETIR[repetir] ? ', ' + REPETIR[repetir].toLowerCase() : ''}: ${texto}. Déjame abierto para que suene.`;
+}
+function ponerAlarma(hora) {
+  const [h, m] = hora.split(':').map(Number), d = new Date();
+  d.setHours(h, m, 0, 0);
+  if (d <= Date.now()) d.setDate(d.getDate() + 1);
+  nuevoAviso('Alarma', d.getTime(), 'no', true);
+  return `Alarma puesta para ${cuandoEs(d.getTime())}. Solo suena si me dejas abierto en pantalla.`;
+}
+
+/* ───────────── Temporizadores, cronómetro y modo enfoque ───────────── */
+const reloj = s => `${s >= 3600 ? Math.floor(s / 3600) + ':' + String(Math.floor(s / 60) % 60).padStart(2, '0') : Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+const llevaCrono = () => Math.floor((crono.llevo + (crono.corre ? Date.now() - crono.inicio : 0)) / 1000);
+function ordenCrono(orden) {
+  if (orden === 'cero') crono = null;
+  else if (orden === 'parar') { if (crono?.corre) crono = {llevo: crono.llevo + Date.now() - crono.inicio, corre: false}; }
+  else if (!crono?.corre) crono = {llevo: crono?.llevo || 0, inicio: Date.now(), corre: true};
+  guardarDato('jv_crono', crono); pintarTimers();
+}
+let firmaTimers = '';
+function pintarTimers() {
+  const chips = timers.map(t => [`${t.etiqueta} · ${reloj(Math.max(0, Math.ceil((t.fin - Date.now()) / 1000)))}`, () => { timers = timers.filter(x => x !== t); guardarDato('jv_timers', timers); pintarTimers(); }, 'Quitar']);
+  if (crono) chips.push([`Cronómetro · ${reloj(llevaCrono())}${crono.corre ? '' : ' (parado)'}`, () => ordenCrono(crono?.corre ? 'parar' : 'cero'), crono.corre ? 'Parar' : 'Quitar']);
+  if (ambiente) chips.push([`Sonido: ${AMBIENTES[ambiente.cual]}`, () => pararAmbiente(), 'Parar']);
+  const firma = chips.map(c => c[0].split(' · ')[0] + c[2]).join('|');
+  if (firma === firmaTimers && firma) return chips.forEach((c, i) => { $('timers').children[i].firstChild.textContent = c[0]; $('timers').children[i].onclick = c[1]; });
+  firmaTimers = firma;
+  $('timers').replaceChildren(...chips.map(([texto, accion, que]) => {
+    const b = crear('button', 'chip', texto); b.type = 'button'; b.setAttribute('aria-label', `${que}: ${texto}`);
+    b.append(crear('i', '', '✕')); b.onclick = accion;
+    return b;
+  }));
+}
+function empezarEnfoque(minutos, descanso) {
+  const m = Math.min(180, Math.max(1, Number(minutos) || 25)), d = Math.min(60, Math.max(1, Number(descanso) || 5));
+  timers = timers.filter(t => !t.enfoque);
+  timers.push({etiqueta: 'Enfoque', fin: Date.now() + m * 60000, total: m * 60000, enfoque: {m, d, fase: 'enfoque'}});
+  guardarDato('jv_timers', timers); pintarTimers();
+  return `Empieza el enfoque: ${m} minutos a tope y luego ${d} de descanso.`;
+}
+
+// Suena hasta que tocas la pantalla (o se acaban las repeticiones)
+async function sonar(mensaje, veces = 1) {
+  interrumpir(); const mi = turno;
+  ocupado = true; cerrarMic(); despertar(); sesion('playback');
+  $('dicho').textContent = ''; $('respuesta').textContent = mensaje; pintarSaludo();
+  for (let i = 0; i < veces && mi === turno; i++) {
+    ponEstado('hablando', veces > 1 ? 'Toca para apagar' : '');
+    pitido(); await dormir(2100);
+  }
+  if (mi !== turno) return;
+  await hablar(mensaje);
+  if (mi === turno) { ocupado = false; ponEstado('reposo'); }
+}
+setInterval(async () => {
+  if (timers.length || crono?.corre) pintarTimers();
+  if (ocupado || $('ajustes').open) return;
+  const ahora = Date.now(), vencidos = timers.filter(t => t.fin <= ahora);
+  if (vencidos.length) {
+    timers = timers.filter(t => t.fin > ahora);
+    let mensaje = `Tiempo: ${vencidos.map(t => t.etiqueta).join(', ')}`;
+    const e = vencidos.find(t => t.enfoque)?.enfoque;
+    if (e && ahora - vencidos.find(t => t.enfoque).fin < 10 * 60000) {
+      const descansa = e.fase === 'enfoque', min = descansa ? e.d : e.m;
+      timers.push({etiqueta: descansa ? 'Descanso' : 'Enfoque', fin: ahora + min * 60000, total: min * 60000, enfoque: {...e, fase: descansa ? 'descanso' : 'enfoque'}});
+      mensaje = descansa ? `Buen trabajo. Descansa ${e.d} minutos.` : `Se acabó el descanso. Otros ${e.m} minutos de enfoque.`;
+    }
+    guardarDato('jv_timers', timers); pintarTimers();
+    return sonar(mensaje, 1);
+  }
+  const tocan = avisos.filter(a => a.cuando <= ahora);
+  if (!tocan.length) return;
+  const dicen = tocan.map(a => ahora - a.cuando > 5 * 60000 ? `Se me pasó avisarte porque estaba cerrado: ${a.texto} (era ${cuandoEs(a.cuando)})` : a.alarma ? `Son las ${new Date().toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'})}. ¡Arriba!` : `Recuerda: ${a.texto}`);
+  const alarma = tocan.some(a => a.alarma && ahora - a.cuando <= 5 * 60000);
+  avisos = avisos.filter(a => a.cuando > ahora).concat(tocan.filter(a => a.repetir !== 'no').map(a => ({...a, cuando: siguienteVez(a)})));
+  guardarAvisos();
+  sonar(dicen.join('. '), alarma ? 25 : 2);
+}, 500);
+
+/* ───────────── Sonidos de ambiente (se crean en el iPad, sin descargar nada) ───────────── */
+const AMBIENTES = {lluvia: 'lluvia', mar: 'mar', viento: 'viento', fuego: 'chimenea', ruido: 'ruido suave'};
+let ambiente = null;
+function ruidoBase(a, marron) {
+  const b = a.createBuffer(1, a.sampleRate * 4, a.sampleRate), d = b.getChannelData(0);
+  let u = 0;
+  for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; if (marron) { u = (u + 0.02 * w) / 1.02; d[i] = u * 3.5; } else d[i] = w; }
+  const mezcla = 4000; for (let i = 0; i < mezcla; i++) d[i] = d[i] * i / mezcla + d[d.length - mezcla + i] * (1 - i / mezcla);   // sin corte al repetir
+  const s = a.createBufferSource(); s.buffer = b; s.loop = true; s.loopEnd = (d.length - mezcla) / a.sampleRate;
+  return s;
+}
+function ponerAmbiente(cual, minutos) {
+  pararAmbiente();
+  if (!Object.hasOwn(AMBIENTES, cual)) return false;
+  const a = audio(); sesion('playback');
+  const salida = a.createGain(); salida.gain.value = 0; salida.connect(a.destination);
+  const piezas = [];
+  const capa = (marron, filtro, hz, q, volumen, ritmo, hondo) => {
+    const s = ruidoBase(a, marron), f = a.createBiquadFilter(), v = a.createGain();
+    f.type = filtro; f.frequency.value = hz; f.Q.value = q; v.gain.value = volumen;
+    s.connect(f).connect(v).connect(salida); s.start(); piezas.push(s);
+    if (ritmo) { const o = a.createOscillator(), p = a.createGain(); o.frequency.value = ritmo; p.gain.value = hondo; o.connect(p).connect(cual === 'viento' ? f.frequency : v.gain); o.start(); piezas.push(o); }
+  };
+  if (cual === 'lluvia') { capa(false, 'highpass', 1400, 0.4, 0.09); capa(false, 'bandpass', 480, 0.6, 0.1, 0.13, 0.03); }
+  if (cual === 'mar') { capa(true, 'lowpass', 520, 0.5, 0.5, 0.09, 0.36); capa(false, 'bandpass', 1700, 0.4, 0.035, 0.09, 0.03); }
+  if (cual === 'viento') { capa(false, 'bandpass', 420, 2.2, 0.32, 0.07, 210); capa(true, 'lowpass', 260, 0.5, 0.4); }
+  if (cual === 'fuego') capa(true, 'lowpass', 320, 0.5, 0.55, 0.4, 0.08);
+  if (cual === 'ruido') capa(true, 'lowpass', 900, 0.4, 0.6);
+  const chispas = cual === 'fuego' ? setInterval(() => { if (Math.random() < 0.45) tonosSuaves(a, salida); }, 130) : 0;
+  const hasta = minutos > 0 ? setTimeout(pararAmbiente, minutos * 60000) : 0;
+  ambiente = {cual, salida, piezas, chispas, hasta};
+  atenuarAmbiente(); pintarTimers(); pantallaEncendida();
+  return true;
+}
+function tonosSuaves(a, salida) {   // chasquidos de la leña
+  const s = ruidoBase.corto ||= (() => { const b = a.createBuffer(1, 500, a.sampleRate), d = b.getChannelData(0); for (let i = 0; i < 500; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / 500) ** 3; return b; })();
+  const f = a.createBufferSource(), v = a.createGain(); f.buffer = s; f.playbackRate.value = 0.5 + Math.random(); v.gain.value = 0.1 + Math.random() * 0.3; f.connect(v).connect(salida); f.start();
+}
+function pararAmbiente() {
+  if (!ambiente) return;
+  const {salida, piezas, chispas, hasta} = ambiente; ambiente = null;
+  clearInterval(chispas); clearTimeout(hasta);
+  salida.gain.setTargetAtTime(0, ac.currentTime, 0.25);
+  setTimeout(() => { piezas.forEach(p => p.stop()); salida.disconnect(); }, 1200);
+  pintarTimers();
+}
+// Baja el sonido de fondo mientras hablas o te contesta
+function atenuarAmbiente() { if (ambiente) ambiente.salida.gain.setTargetAtTime(estado === 'reposo' ? 0.9 * Math.min(1, cfg.volumen) : 0.12, ac.currentTime, 0.3); }
+
+/* ───────────── Tareas y listas ───────────── */
+const llano = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim();
+function nuevaTarea(texto, lista) {
+  texto = String(texto || '').trim().slice(0, 140); if (!texto) return false;
+  lista = llano(lista) || 'tareas';
+  if (!tareas.some(t => !t.hecha && t.lista === lista && llano(t.texto) === llano(texto))) tareas.push({id: ++nuevoId, texto: texto[0].toUpperCase() + texto.slice(1), lista, hecha: false});
+  tareas = tareas.slice(-200); guardarTareas();
+  return true;
+}
+const buscarTarea = q => { q = llano(q); return q ? tareas.filter(t => !t.hecha && (llano(t.texto).includes(q) || q.includes(llano(t.texto)))) : []; };
+
+/* ───────────── Resumen del día ───────────── */
+async function resumenDelDia() {
+  const partes = [`${saludoHora()}${cfg.usuario ? ', ' + cfg.usuario : ''}. Es ${new Date().toLocaleDateString('es-ES', {weekday: 'long', day: 'numeric', month: 'long'})}.`];
+  if (cfg.ciudad) partes.push(await elTiempo(cfg.ciudad, 0));
+  const hoy = avisos.filter(a => mismoDia(new Date(a.cuando), new Date()));
+  if (hoy.length) partes.push(`Hoy tienes: ${hoy.map(a => `${a.texto}, a las ${new Date(a.cuando).toLocaleTimeString('es-ES', {hour: '2-digit', minute: '2-digit'})}`).join('; ')}.`);
+  const faltan = tareas.filter(t => !t.hecha && t.lista === 'tareas');
+  partes.push(faltan.length ? `Te ${faltan.length === 1 ? 'queda una tarea' : `quedan ${faltan.length} tareas`}: ${faltan.slice(0, 3).map(t => t.texto).join(', ')}${faltan.length > 3 ? ' y más' : ''}.` : 'No tienes tareas pendientes.');
+  let fuentes = [];
+  if (cfg.resumenNoticias && cfg.web) try {
+    const n = await buscarEnWeb('Dime en dos frases las noticias más importantes de hoy en España.', 'noticias de hoy España');
+    partes.push('En las noticias: ' + n.dice); fuentes = n.fuentes;
+  } catch { partes.push('Las noticias no he podido mirarlas.'); }
+  return {dice: partes.join(' '), fuentes, internet: !!fuentes.length};
+}
+
+/* ───────────── Rutinas: una frase, varias órdenes ───────────── */
+const rutinas = () => cfg.rutinas.split('\n').map(l => { const i = l.indexOf(':'); return i < 1 ? null : {nombre: l.slice(0, i).trim(), pasos: l.slice(i + 1).split(';').map(p => p.trim()).filter(Boolean).slice(0, 6)}; }).filter(r => r?.nombre && r.pasos.length);
+const soloLetras = s => llano(s).replace(/[^a-z0-9ñ ]/g, '').trim();
+function buscarRutina(frase) {
+  const f = soloLetras(frase), yo = soloLetras(cfg.nombre);
+  return rutinas().find(r => { const n = soloLetras(r.nombre); return n && (f === n || f === `${n} ${yo}` || f === `rutina ${n}` || f === `activa ${n}`); });
+}
+async function hacerRutina(r) {
+  const mi = turno; let bien = true;
+  for (const paso of r.pasos) {
+    bien = await conversar(paso, {paso: true});
+    if (mi !== turno || !bien) break;
+    await dormir(350);
+  }
+  return bien;
+}
+// Lo más sencillo no necesita gastar cupo de la IA
+function ordenDirecta(frase) {
+  const f = soloLetras(frase);
+  if (/^((dame |hazme )?(el |mi |un )?resumen( del dia)?|que tengo hoy)$/.test(f)) return [{tipo: 'resumen'}];
+  if (/^(quita|para|apaga) (el |los )?(sonido|sonidos|ruido|lluvia)$/.test(f)) return [{tipo: 'sonido', cual: 'parar'}];
+  if (/^(tira|lanza) (un |el )?dado$/.test(f)) return [{tipo: 'azar', que: 'dado'}];
+  if (/^(tira|lanza) (una |la )?moneda$|^cara o cruz$/.test(f)) return [{tipo: 'azar', que: 'moneda'}];
+  return undefined;
+}
+
+/* ───────────── Ajustes con la voz ───────────── */
+const POR_VOZ = {
+  tema: () => Object.keys(TEMAS), cara: () => Object.keys(CARAS), fondo: () => Object.keys(FONDOS), personalidad: () => Object.keys(PERSONAS), largo: () => Object.keys(LARGOS),
+  velocidad: [0.8, 1.35], volumen: [0, 1.5], escala: [0.88, 1.4], tamCara: [0.7, 1.3],
+};
+const ajustesPorVoz = () => `Opciones: ${Object.entries(POR_VOZ).map(([k, v]) => `${k} (${typeof v === 'function' ? v().join('/') : `${v[0]} a ${v[1]}, ahora ${cfg[k]}`})`).join(', ')}, ciudad, usuario, leerVoz (si/no).`;
+function ajustePorVoz(que, valor) {
+  const regla = Object.hasOwn(POR_VOZ, que) ? POR_VOZ[que] : null;
+  if (typeof regla === 'function') { valor = llano(valor); if (!regla().includes(valor)) return false; }
+  else if (regla) { valor = Number(String(valor).replace(',', '.')); if (!Number.isFinite(valor)) return false; valor = Math.min(regla[1], Math.max(regla[0], valor)); }
+  else if (que === 'leerVoz') valor = !/^(no|false|0)$/i.test(String(valor));
+  else if (['ciudad', 'usuario'].includes(que)) valor = String(valor || '').trim().slice(0, 40);
+  else return false;
+  cfg[que] = valor; guardarDato('jv_cfg', cfg); aplicarTodo(que === 'ciudad');
+  return true;
+}
+
+async function masAcciones(a, frase, hecho, info) {
+  switch (a.tipo) {
+    case 'tarea': return nuevaTarea(a.texto, a.lista) ? hecho(`Apuntado en ${llano(a.lista) || 'tareas'}.`) : null;
+    case 'tarea_hecha': {
+      const t = buscarTarea(a.texto); if (!t.length) return info('No encuentro esa tarea.');
+      t.forEach(x => { x.hecha = true; }); guardarTareas(); return hecho('Hecha. Una menos.');
+    }
+    case 'borrar_tarea': {
+      const antes = tareas.length, quitar = a.texto === '*' ? tareas : buscarTarea(a.texto);
+      tareas = tareas.filter(t => !quitar.includes(t)); guardarTareas();
+      return tareas.length < antes ? hecho('Borrada.') : info('No encuentro esa tarea.');
+    }
+    case 'borrar_aviso': {
+      const q = llano(a.texto), antes = avisos.length;
+      avisos = q === '*' ? [] : q ? avisos.filter(x => !llano(x.texto).includes(q)) : avisos; guardarAvisos();
+      return avisos.length < antes ? hecho('Aviso quitado.') : info('No tengo ese aviso.');
+    }
+    case 'resumen': return {...await resumenDelDia(), propio: true};
+    case 'traducir': {
+      const texto = String(a.texto || '').trim(), idioma = String(a.idioma || 'en').slice(0, 5);
+      return texto ? info(`Se dice: ${texto}`, {traduccion: {texto, idioma}}) : null;
+    }
+    case 'sonido':
+      if (a.cual === 'parar') { const habia = ambiente; pararAmbiente(); return hecho(habia ? 'Silencio.' : 'No había nada sonando.'); }
+      return ponerAmbiente(llano(a.cual), Number(a.minutos) || 0) ? hecho(`Pongo sonido de ${AMBIENTES[llano(a.cual)]}${a.minutos > 0 ? ` durante ${a.minutos} minutos` : ''}.`) : info('Tengo lluvia, mar, viento, chimenea y ruido suave.');
+    case 'enfoque': return info(empezarEnfoque(a.minutos, a.descanso));
+    case 'cronometro': {
+      const lleva = crono ? llevaCrono() : 0; ordenCrono(a.orden);
+      return a.orden === 'parar' && lleva ? info(`${lleva >= 60 ? `${Math.floor(lleva / 60)} minutos y ` : ''}${lleva % 60} segundos.`) : hecho(a.orden === 'cero' ? 'Cronómetro a cero.' : 'Cronómetro en marcha.');
+    }
+    case 'azar': {
+      const n = max => crypto.getRandomValues(new Uint32Array(1))[0] % max;
+      if (a.que === 'moneda') return info(n(2) ? 'Ha salido cara.' : 'Ha salido cruz.');
+      if (a.que === 'elegir' && Array.isArray(a.opciones) && a.opciones.length) return info(`Me quedo con ${a.opciones[n(a.opciones.length)]}.`);
+      return info(`Ha salido un ${n(6) + 1}.`);
+    }
+    case 'divisa': {
+      const de = String(a.de || 'EUR').toUpperCase(), al = String(a.a || 'USD').toUpperCase(), cuanto = Number(a.cantidad) || 1;
+      if (!/^[A-Z]{3}$/.test(de) || !/^[A-Z]{3}$/.test(al)) return info('No conozco esa moneda.');
+      try {
+        const j = await (await fetch(`https://api.frankfurter.dev/v2/rate/${de.toLowerCase()}/${al.toLowerCase()}`)).json(), tasa = j.rate;
+        if (!tasa) throw 0;
+        const pon = (v, m) => v.toLocaleString('es-ES', {style: 'currency', currency: m, currencyDisplay: 'name', maximumFractionDigits: 2});
+        return info(`${pon(cuanto, de)} son ${pon(cuanto * tasa, al)}, con el último cambio publicado.`);
+      } catch { return info('No he podido mirar el cambio de esa moneda.'); }
+    }
+    case 'ajuste': return ajustePorVoz(String(a.que || ''), a.valor) ? hecho('Cambiado.') : info('Ese cambio no sé hacerlo; míralo en Ajustes.');
+    default: return null;
+  }
+}
+/* ───────────── Piezas de la interfaz ───────────── */
+function crear(tipo, clase = '', texto = '') { const e = document.createElement(tipo); if (clase) e.className = clase; if (texto) e.textContent = texto; return e; }
+const DIBUJOS = {
+  sol: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.600 5.600 7 7M17 17l1.400 1.400M18.400 5.600 17 7M7 17l-1.400 1.400"/>',
+  luna: '<path d="M20 14.500A8 8 0 0 1 9.500 4 8 8 0 1 0 20 14.500Z"/>',
+  nubes: '<path d="M7 18a4 4 0 0 1-.500-8 5.500 5.500 0 0 1 10.600-1A4.500 4.500 0 0 1 17 18Z"/>',
+  claros: '<path d="M8 19a3.500 3.500 0 0 1-.400-7 4.800 4.800 0 0 1 9.200-.700A3.900 3.900 0 0 1 16.500 19ZM15 4.500v-2M20 7l1.500-1.300M10.500 6.500 9.200 5.200M12.300 7.300a3.600 3.600 0 0 1 6 3.400"/>',
+  lluvia: '<path d="M7 15a4 4 0 0 1-.500-8 5.500 5.500 0 0 1 10.600-1A4.500 4.500 0 0 1 17 15M8 18l-1 3M12.500 18l-1 3M17 18l-1 3"/>',
+  nieve: '<path d="M7 15a4 4 0 0 1-.500-8 5.500 5.500 0 0 1 10.600-1A4.500 4.500 0 0 1 17 15M8 19h.010M12 21h.010M16 19h.010M12 17.500h.010"/>',
+  tormenta: '<path d="M7 15a4 4 0 0 1-.500-8 5.500 5.500 0 0 1 10.600-1A4.500 4.500 0 0 1 17 15M13 12l-3 5h4l-3 5"/>',
+  niebla: '<path d="M7 13a4 4 0 0 1 0-7 5.500 5.500 0 0 1 10.500 1A3.500 3.500 0 0 1 18 13M4 17h16M7 21h10"/>',
+  lista: '<path d="m4 6 1.500 1.500L8 5M4 13l1.500 1.500L8 12M12 6.500h8M12 13.500h8M12 20h8M4 20h3"/>', campana: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4ZM10 21h4"/>',
+  diana: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.500"/>', crono: '<circle cx="12" cy="13" r="7.500"/><path d="M12 9v4l2.500 1.500M10 2.500h4"/>',
+  onda: '<path d="M3 9c3-4 6 4 9 0s6 4 9 0M3 16c3-4 6 4 9 0s6 4 9 0"/>', fuego: '<path d="M12 21a6 6 0 0 0 6-6c0-5-5-6-5-12-4 2-7 7-7 12a6 6 0 0 0 6 6Z"/>', aire: '<path d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3M3 19h7"/>',
+  dado: '<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M9 9h.010M15 15h.010M12 12h.010M15 9h.010M9 15h.010"/>', moneda: '<circle cx="12" cy="12" r="8.500"/><path d="M15 9a4 4 0 1 0 0 6M7.500 11h5M7.500 13.300h4"/>',
+  hablar: '<path d="M4 5h9M8.500 3v2M11 5c-1 4-3.500 7-7 9M6 9c1.500 2.500 3.500 4 6 5M13 21l4-10 4 10M14.500 17.500h5"/>', ojo: '<path d="M2 12s3.600-7 10-7 10 7 10 7-3.600 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+  clave: '<circle cx="8" cy="15" r="4.500"/><path d="m11.500 11.500 8-8M16 7l3 3"/>', persona: '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', altavoz: '<path d="M4 9.500v5h3.500L12 19V5L7.500 9.500ZM15.500 9a4 4 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/>',
+  mudo: '<path d="M4 9.500v5h3.500L12 19V5L7.500 9.500ZM16 9.500l5 5M21 9.500l-5 5"/>', micro: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>', paleta: '<path d="M12 21a9 9 0 1 1 9-9c0 3-2.500 4-4.500 4H14a2 2 0 0 0-1.200 3.500c.400.600 0 1.500-.800 1.500ZM8 11h.010M12 7.500h.010M16 10h.010"/>',
+  tele: '<rect x="3" y="5" width="18" height="13" rx="2.500"/><path d="M9 21h6"/>', cerebro: '<path d="M12 5a3 3 0 0 0-6 .500A3.500 3.500 0 0 0 4 12a3.500 3.500 0 0 0 3 5.500A2.500 2.500 0 0 0 12 18ZM12 5a3 3 0 0 1 6 .500A3.500 3.500 0 0 1 20 12a3.500 3.500 0 0 1-3 5.500A2.500 2.500 0 0 1 12 18Z"/>',
+  rayo: '<path d="M13 3 5 13.500h6L10 21l8-10.500h-6Z"/>', repetir: '<path d="M4 11a7 7 0 0 1 12-4l3 3M19 5v5h-5M20 13a7 7 0 0 1-12 4l-3-3M5 19v-5h5"/>', caja: '<path d="M4 8h16v12H4ZM3 4h18v4H3ZM10 12h4"/>',
+};
+function icono(nombre) { const c = document.createElement('div'); c.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${DIBUJOS[nombre]}</svg>`; return c.firstChild; }
+
+let relojBrindis = 0;
+function brindis(texto) { $('brindis').textContent = texto; $('brindis').hidden = false; clearTimeout(relojBrindis); relojBrindis = setTimeout(() => { $('brindis').hidden = true; }, 2600); }
+async function copiar(texto) { try { await navigator.clipboard.writeText(texto); brindis('Copiado'); } catch { brindis('No he podido copiarlo'); } }
+
+/* ───────────── Pantalla de inicio ───────────── */
 function pintarManos() {
   $('manos').classList.toggle('activo', cfg.manos);
-  $('manos').setAttribute('aria-pressed', cfg.manos);
+  $('manos').setAttribute('aria-pressed', cfg.manos); $('manos').setAttribute('aria-label', 'Manos libres');
   $('manos').querySelector('span').textContent = cfg.manos ? 'Manos libres: sí' : 'Manos libres';
 }
+function pintarSilencio() {
+  $('silencio').replaceChildren(icono(cfg.leerVoz ? 'altavoz' : 'mudo'));
+  $('silencio').classList.toggle('activo', !cfg.leerVoz);
+  $('silencio').setAttribute('aria-label', cfg.leerVoz ? 'Dejar de contestar en voz alta' : 'Contestar en voz alta');
+}
+$('silencio').onclick = () => {
+  desbloquear(); cfg.leerVoz = !cfg.leerVoz; guardarDato('jv_cfg', cfg); pintarSilencio();
+  if (!cfg.leerVoz && finHabla) finHabla();
+  brindis(cfg.leerVoz ? 'Contesto en voz alta' : 'Contesto solo por escrito');
+};
 
 function tocarParaHablar() {
   desbloquear(); despertar();
-  if (!cfg.clave) return abrirAjustes();
+  if (!cfg.clave) return abrirAjustes('general');
   if (captura) {
     if (cfg.manos) { forzar = true; ponEstado('escuchando'); } else captura.terminar();
     return;
@@ -1488,24 +2083,25 @@ let tocadoDormido = false;
 lienzo.addEventListener('pointerdown', () => { tocadoDormido = document.body.classList.contains('dormido'); }, true);
 lienzo.addEventListener('click', () => {
   if (tocadoDormido) { tocadoDormido = false; return; }   // el primer toque solo despierta
+  if ($('cajon').classList.contains('abierto')) return $('cajon').classList.remove('abierto');
   tocarParaHablar();
 });
 $('micro').onclick = tocarParaHablar;
 
 $('manos').onclick = () => {
   desbloquear();
-  if (!cfg.clave) return abrirAjustes();
+  if (!cfg.clave) return abrirAjustes('general');
   cfg.manos = !cfg.manos; guardarDato('jv_cfg', cfg); pintarManos();
   interrumpir();
   if (cfg.manos) manosLibres();
 };
 
-function preguntar(frase) {
+function preguntar(frase, opciones) {
   desbloquear(); despertar();
-  if (!cfg.clave) return abrirAjustes();
-  $('cajon').classList.remove('abierto');
+  if (!cfg.clave && !opciones?.directas) return abrirAjustes('general');
+  $('cajon').classList.remove('abierto'); if ($('hoja').open) $('hoja').close();
   interrumpir();
-  conversar(frase);
+  conversar(frase, opciones);
 }
 $('escribir').onsubmit = e => {
   e.preventDefault();
@@ -1521,11 +2117,11 @@ function preguntaEscrita(porDefecto) {
 }
 $('mirar').onclick = () => {
   desbloquear();
-  if (!cfg.clave) return abrirAjustes();
+  if (!cfg.clave) return abrirAjustes('general');
   interrumpir();
   conversar(preguntaEscrita('¿Qué ves?'), {mirar: 'delante'});
 };
-$('foto').onclick = () => { desbloquear(); if (!cfg.clave) return abrirAjustes(); $('archivo').click(); };
+$('foto').onclick = () => { desbloquear(); if (!cfg.clave) return abrirAjustes('general'); $('archivo').click(); };
 $('archivo').onchange = async e => {
   const f = e.target.files[0]; e.target.value = '';
   if (!f) return;
@@ -1539,197 +2135,446 @@ $('archivo').onchange = async e => {
 };
 $('cancelarVisor').onclick = () => interrumpir();
 $('cerrarPanel').onclick = () => { $('panel').hidden = true; };
+$('copiarPanel').onclick = () => copiar($('panelTexto').innerText);
 
-/* ── Conversación anterior ── */
-function pintarCajon() {
-  const filas = historial.map(m => { const p = document.createElement('p'); p.className = m.role; p.textContent = m.content; return p; });
-  if (!filas.length) { const p = document.createElement('p'); p.className = 'assistant'; p.textContent = 'Todavía no hemos hablado.'; filas.push(p); }
-  $('mensajes').replaceChildren(...filas);
-  $('mensajes').scrollTop = $('mensajes').scrollHeight;
-}
-$('abrirCajon').onclick = () => { despertar(); pintarCajon(); $('cajon').classList.toggle('abierto'); };
-$('cerrarCajon').onclick = () => $('cajon').classList.remove('abierto');
+// Teclado del iPad: espacio habla, Escape calla
+addEventListener('keydown', e => {
+  if (e.target.closest('input,textarea,select,dialog,button,a')) return;
+  if (e.code === 'Space') { e.preventDefault(); tocarParaHablar(); }
+  if (e.key === 'Escape') interrumpir();
+});
 
-/* ── Reloj, tiempo y botones rápidos ── */
+/* ── Reloj, saludo y tiempo ── */
 function pintarReloj() {
   const d = new Date();
-  $('hora').textContent = d.toLocaleTimeString('es-ES', {hour:'2-digit', minute:'2-digit'});
+  $('hora').textContent = d.toLocaleTimeString('es-ES', {hour:'2-digit', minute:'2-digit', ...(cfg.segundos ? {second:'2-digit'} : {})});
   $('fecha').textContent = d.toLocaleDateString('es-ES', {weekday:'long', day:'numeric', month:'long'});
+  document.body.classList.toggle('noche', cfg.noche === 'siempre' || (cfg.noche === 'auto' && (d.getHours() >= 22 || d.getHours() < 7)));
 }
-let climaPedido = '';
+function saludoHora() { const h = new Date().getHours(); return h < 6 || h >= 21 ? 'Buenas noches' : h < 13 ? 'Buenos días' : 'Buenas tardes'; }
+function pintarSaludo() {
+  if (!cfg.clave) return $('saludo').textContent = 'Hola. Para despertarme, abre Ajustes y pega tu clave.';
+  if (!cfg.saludo) return $('saludo').textContent = '';
+  const faltan = tareas.filter(t => !t.hecha && t.lista === 'tareas').length, hoy = avisos.find(a => mismoDia(new Date(a.cuando), new Date()));
+  $('saludo').textContent = `${saludoHora()}${cfg.usuario ? ', ' + cfg.usuario : ''}.` + (hoy ? ` Tienes «${hoy.texto}» ${cuandoEs(hoy.cuando)}.` : faltan ? ` Te ${faltan === 1 ? 'queda una tarea' : `quedan ${faltan} tareas`}.` : ' ¿En qué te ayudo?');
+}
+
+let climaPedido = '', pronostico = null;
+const dibujoCielo = (codigo, noche) => codigo <= 1 ? (noche ? 'luna' : 'sol') : codigo === 2 ? (noche ? 'nubes' : 'claros') : codigo === 3 ? 'nubes' : codigo <= 48 ? 'niebla' : codigo <= 67 || (codigo >= 80 && codigo <= 82) ? 'lluvia' : codigo <= 86 ? 'nieve' : 'tormenta';
+const nombreCielo = codigo => (CIELO.find(c => codigo <= c[0])?.[1] || 'variable').replace(/^con /, '');
 async function pintarClima() {
   const ciudad = cfg.ciudad;
   climaPedido = ciudad;
-  if (!ciudad) return $('clima').textContent = '';
+  if (!ciudad) { pronostico = null; $('clima').textContent = ''; return pintarTarjetas(); }
   try {
     const geo = await (await fetch(`https://geocoding-api.open-meteo.com/v1/search?count=1&language=es&name=${encodeURIComponent(ciudad)}`)).json();
     const l = geo.results?.[0];
-    if (!l) return $('clima').textContent = '';
-    const d = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${l.latitude}&longitude=${l.longitude}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&current=temperature_2m&timezone=auto&forecast_days=1`)).json();
     if (climaPedido !== ciudad) return;
-    const cielo = CIELO.find(c => d.daily.weather_code[0] <= c[0])?.[1] || '';
-    $('clima').textContent = `${l.name}: ${Math.round(d.current.temperature_2m)}° ${cielo}`;
+    if (!l) { pronostico = null; $('clima').textContent = ''; return pintarTarjetas(); }
+    const d = await (await fetch(`https://api.open-meteo.com/v1/forecast?latitude=${l.latitude}&longitude=${l.longitude}&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset&current=temperature_2m,weather_code,apparent_temperature,is_day,wind_speed_10m,relative_humidity_2m&hourly=temperature_2m,precipitation_probability&timezone=auto&forecast_days=7`)).json();
+    if (climaPedido !== ciudad) return;
+    pronostico = {...d, lugar: l.name};
+    const codigo = d.current.weather_code ?? d.daily.weather_code[0];
+    $('clima').textContent = `${l.name}: ${Math.round(d.current.temperature_2m)}° ${nombreCielo(codigo)}`;
   } catch {}
+  pintarTarjetas();
+}
+// Curva de temperatura de las próximas 18 horas, con la lluvia en barras
+function curvaHoras() {
+  const h = pronostico.hourly; if (!h?.time) return null;
+  const ahora = new Date(Date.now() + (pronostico.utc_offset_seconds || 0) * 1000).toISOString().slice(0, 13);
+  const i = Math.max(0, h.time.findIndex(t => t.startsWith(ahora))), t = h.temperature_2m.slice(i, i + 18), ll = h.precipitation_probability?.slice(i, i + 18) || [];
+  if (t.length < 4) return null;
+  const min = Math.min(...t), max = Math.max(...t), x = n => 4 + n * 222 / (t.length - 1), y = v => 30 - (v - min) / (max - min || 1) * 20;
+  const c = crear('div'); let marcas = '';
+  for (let n = 0; n < t.length; n += 6) marcas += `<text x="${Math.min(206, Math.max(0, x(n) - 8))}" y="57">${Number(h.time[i + n].slice(11, 13))} h</text>`;
+  c.innerHTML = `<svg class="curva" viewBox="0 0 230 60" role="img" aria-label="Temperatura de las próximas horas, entre ${Math.round(min)} y ${Math.round(max)} grados">${ll.map((p, n) => p > 15 ? `<rect x="${x(n) - 3}" y="${44 - p * 0.3}" width="6" height="${p * 0.3}" rx="2" fill="currentColor" stroke="none" opacity=".28"/>` : '').join('')}<polyline points="${t.map((v, n) => `${x(n)},${y(v)}`).join(' ')}"/>${marcas}</svg>`;
+  return c.firstChild;
+}
+function verTiempo() {
+  if (!pronostico) return abrirAjustes('perfil');
+  const c = pronostico.current, caja = crear('div'), ahora = crear('div', 'tiempo'), datos = crear('span');
+  datos.append(`${pronostico.lugar}, ${nombreCielo(c.weather_code ?? pronostico.daily.weather_code[0])}`, crear('br'), [c.apparent_temperature != null && `Sensación ${Math.round(c.apparent_temperature)}°`, c.wind_speed_10m != null && `Viento ${Math.round(c.wind_speed_10m)} km/h`, c.relative_humidity_2m != null && `Humedad ${c.relative_humidity_2m} %`].filter(Boolean).join(' · '));
+  ahora.append(icono(dibujoCielo(c.weather_code ?? 0, c.is_day === 0)), crear('b', '', `${Math.round(c.temperature_2m)}°`), datos);
+  caja.append(ahora); const curva = curvaHoras(); if (curva) { curva.style.height = '150px'; caja.append(curva); }
+  const dias = crear('div', 'dias'), D = pronostico.daily;
+  (D.time || []).forEach((f, i) => {
+    const fila = crear('div'), dia = i === 0 ? 'Hoy' : i === 1 ? 'Mañana' : new Date(f + 'T12:00').toLocaleDateString('es-ES', {weekday: 'long'});
+    fila.append(crear('b', '', dia[0].toUpperCase() + dia.slice(1)), icono(dibujoCielo(D.weather_code[i])), crear('span', '', nombreCielo(D.weather_code[i]) + (D.precipitation_probability_max[i] > 10 ? (D.weather_code[i] > 50 ? `, ${D.precipitation_probability_max[i]} %` : ` (lluvia ${D.precipitation_probability_max[i]} %)`) : '')), crear('b', '', `${Math.round(D.temperature_2m_min[i])}° / ${Math.round(D.temperature_2m_max[i])}°`));
+    dias.append(fila);
+  });
+  caja.append(dias); abrirHoja('El tiempo', caja);
 }
 
-function pintarRapidos() {
-  const lista = cfg.rapidos.split('\n').map(t => t.trim()).filter(Boolean).slice(0, 12);
-  $('rapidos').replaceChildren(...lista.map(t => {
-    const b = document.createElement('button');
-    b.type = 'button'; b.textContent = t; b.onclick = () => preguntar(t);
-    return b;
-  }));
+/* ── Tarjetas ── */
+function filaTarea(t, quitar) {
+  const li = crear('li', t.hecha ? 'hecha' : ''), m = crear('button', 'marca'); m.type = 'button';
+  m.setAttribute('aria-label', `${t.hecha ? 'Volver a poner' : 'Marcar como hecha'}: ${t.texto}`);
+  m.onclick = () => { t.hecha = !t.hecha; if (t.hecha) aviso(true); guardarTareas(); };
+  const s = crear('span', '', t.texto); if (!quitar && t.lista !== 'tareas') s.append(crear('small', '', t.lista[0].toUpperCase() + t.lista.slice(1)));
+  li.append(m, s); if (quitar) li.append(botonQuitar(t.texto, () => { tareas = tareas.filter(x => x !== t); guardarTareas(); }));
+  return li;
 }
-
-/* ── Ajustes ── */
-function aplicarAspecto() {
-  document.documentElement.style.setProperty('--a', (TEMAS[cfg.tema] || TEMAS.cian).join(','));
-  document.documentElement.style.setProperty('--escala', cfg.escala);
+function botonQuitar(que, accion) { const b = crear('button', 'quitar', '✕'); b.type = 'button'; b.setAttribute('aria-label', 'Quitar: ' + que); b.onclick = accion; return b; }
+function tarjeta(titulo, boton, accion, clase = '') {
+  const c = crear('div', 'tarjeta ' + clase), h = crear('h3', '', titulo), b = crear('button', '', boton); b.type = 'button'; b.onclick = accion;
+  h.append(b); c.append(h); return c;
 }
-
-function rellenarVoces() {
-  const actual = $('f_vozId').value || cfg.vozId;
-  const grupo = (nombre, opciones) => { const o = document.createElement('optgroup'); o.label = nombre; o.append(...opciones); return o; };
-  $('f_vozId').replaceChildren(
-    grupo('De hombre, naturales (recomendadas)', NEURALES.map(v => new Option(v.nombre, 'n:' + v.id))),
-    grupo('Voces del iPad', [new Option('Automática del iPad', 's:'), ...voces().map(v => new Option(`${v.name} (${v.lang})`, 's:' + v.name))]));
-  $('f_vozId').value = actual;
-  if ($('f_vozId').selectedIndex < 0) $('f_vozId').value = 'n:davefx';
-}
-if (window.speechSynthesis) speechSynthesis.onvoiceschanged = rellenarVoces;
-
-const TEXTOS = ['clave','claveClaude','nombre','usuario','ciudad','atajos','rapidos','instrucciones','personalidad','largo','cara'];
-const NUMEROS = ['velocidad','tono','pausa','escala','reloj'];
-const CASILLAS = ['seguir','sonidos','web','aFondo','atInicio','atTemp','atAlarma','atRec'];
-let temaElegido = cfg.tema;
-function pintarColores() {
-  $('colores').replaceChildren(...Object.entries(TEMAS).map(([nombre, c]) => {
-    const b = document.createElement('button');
-    b.type = 'button'; b.title = nombre; b.setAttribute('aria-label', 'Color ' + nombre);
-    b.style.background = b.style.color = `rgb(${c})`;
-    b.className = nombre === temaElegido ? 'elegido' : '';
-    b.onclick = () => { temaElegido = nombre; pintarColores(); };
-    return b;
-  }));
-}
-function pintarValores() {
-  $('v_velocidad').textContent = Number($('f_velocidad').value).toLocaleString('es-ES') + '×';
-  const t = Number($('f_tono').value);
-  $('v_tono').textContent = t < 0.95 ? 'grave' : t > 1.04 ? 'agudo' : 'normal';
-  $('v_pausa').textContent = Number($('f_pausa').value).toLocaleString('es-ES') + ' s';
-}
-['velocidad','tono','pausa'].forEach(k => $('f_' + k).oninput = pintarValores);
-
-function irA(pestana) {
-  document.querySelectorAll('[data-pestana]').forEach(s => s.hidden = s.dataset.pestana !== pestana);
-  document.querySelectorAll('[data-ir]').forEach(b => b.classList.toggle('activo', b.dataset.ir === pestana));
-  document.querySelector('.cuerpo').scrollTop = 0;
-}
-document.querySelectorAll('[data-ir]').forEach(b => b.onclick = () => irA(b.dataset.ir));
-
-function abrirAjustes() {
-  interrumpir(); cerrarMic(); despertar();
-  $('cajon').classList.remove('abierto');
-  [...TEXTOS, ...NUMEROS].forEach(k => $('f_' + k).value = cfg[k]);
-  CASILLAS.forEach(k => $('f_' + k).checked = cfg[k]);
-  $('f_memoria').value = memoria.join('\n');
-  $('f_vozId').value = '';
-  rellenarVoces();
-  temaElegido = cfg.tema; pintarColores(); pintarValores(); pintarDescarga(vozPidiendo ? 0 : null);
-  const u = leer('jv_usos', {});
-  $('usos').textContent = `Audios enviados hoy: ${u.dia === new Date().toDateString() ? u.n : 0}. El plan gratuito de Groq admite unos 100 al día por modelo.`;
-  $('resClave').textContent = '';
-  irA('general');
-  $('ajustes').showModal();
-}
-function recoger() {
-  TEXTOS.forEach(k => cfg[k] = $('f_' + k).value.trim());
-  ['clave', 'claveClaude'].forEach(k => $('f_' + k).value = cfg[k] = cfg[k].replace(/[\s\u200b-\u200d\ufeff]/g, ''));   // espacios colados al pegar
-  NUMEROS.forEach(k => cfg[k] = Number($('f_' + k).value));
-  CASILLAS.forEach(k => cfg[k] = $('f_' + k).checked);
-  if (cfg.clave.startsWith('sk-ant-')) {   // pegada en la casilla equivocada
-    cfg.claveClaude = cfg.clave; cfg.clave = leer('jv_cfg', {}).clave || '';
-    if (cfg.clave.startsWith('sk-ant-')) cfg.clave = '';
-    $('f_clave').value = cfg.clave; $('f_claveClaude').value = cfg.claveClaude;
+function pintarTarjetas() {
+  const izq = [], der = [];
+  document.body.classList.toggle('conTiempo', cfg.wTiempo && !!pronostico);
+  if (cfg.wTiempo && pronostico) {
+    const c = pronostico.current, D = pronostico.daily, b = crear('button', 'tarjeta'), fila = crear('div', 'tiempo'), datos = crear('span');
+    b.type = 'button'; b.setAttribute('aria-label', 'Ver el tiempo de la semana'); b.onclick = verTiempo; b.style.flex = 'none';
+    datos.append(pronostico.lugar, crear('br'), `${Math.round(D.temperature_2m_min[0])}° / ${Math.round(D.temperature_2m_max[0])}°${D.precipitation_probability_max[0] > 10 ? `, lluvia ${D.precipitation_probability_max[0]} %` : ''}`);
+    fila.append(icono(dibujoCielo(c.weather_code ?? D.weather_code[0], c.is_day === 0)), crear('b', '', `${Math.round(c.temperature_2m)}°`), datos);
+    b.append(fila); const curva = curvaHoras(); if (curva) b.append(curva); izq.push(b);
   }
-  cfg.vozId = $('f_vozId').value || 'n:davefx';
-  cfg.tema = temaElegido;
-  memoria = $('f_memoria').value.split('\n').map(l => l.trim()).filter(Boolean).slice(-40);
-  guardarDato('jv_memoria', memoria);
-  cfg.nombre = cfg.nombre || 'Jarvis';
+  if (cfg.wAvisos && avisos.length) {
+    const c = tarjeta('Próximos avisos', 'Ver', () => abrirCajon('avisos'), 'avisosTarjeta'), ul = crear('ul', 'lista');
+    avisos.slice(0, 4).forEach(a => { const li = crear('li'), s = crear('span', '', a.texto); s.append(crear('small', '', cuandoEs(a.cuando))); li.append(s); ul.append(li); });
+    c.append(ul); izq.push(c);
+  }
+  if (cfg.wTareas) {
+    const c = tarjeta('Tareas', 'Añadir', () => { abrirCajon('tareas'); $('n_tarea').focus(); }), ul = crear('ul', 'lista'), hay = tareas.filter(t => !t.hecha);
+    hay.slice(0, 7).forEach(t => ul.append(filaTarea(t)));
+    if (hay.length > 7) { const li = crear('li'); li.append(crear('span', 'vacio', `y ${hay.length - 7} más`)); ul.append(li); }
+    c.append(hay.length ? ul : crear('p', 'vacio', 'Nada pendiente. Dime «apunta comprar pan» y aparece aquí.')); der.push(c);
+  }
+  $('izquierda').replaceChildren(...izq); $('derecha').replaceChildren(...der);
+}
+
+/* ── Botones rápidos o sugerencias ── */
+let vueltaRapidos = 0;
+function pintarRapidos(sugeridas) {
+  clearTimeout(vueltaRapidos);
+  const usa = cfg.sugerencias && sugeridas?.length;
+  const lista = usa ? sugeridas : [...rutinas().map(r => r.nombre), ...cfg.rapidos.split('\n').map(t => t.trim()).filter(Boolean)].slice(0, 14);
+  $('rapidos').classList.toggle('sugeridas', !!usa);
+  $('rapidos').replaceChildren(...lista.map(t => { const b = crear('button', '', t); b.type = 'button'; b.onclick = () => preguntar(t); return b; }));
+  $('rapidos').scrollLeft = 0;
+  if (usa) vueltaRapidos = setTimeout(pintarRapidos, 90000);
+}
+
+/* ───────────── Panel lateral: chat, tareas, avisos y notas ───────────── */
+let hojaCajon = 'chat';
+function abrirCajon(cual = 'chat') {
+  despertar(); hojaCajon = cual;
+  document.querySelectorAll('#cajon [data-hoja]').forEach(b => b.classList.toggle('elegido', b.dataset.hoja === cual));
+  document.querySelectorAll('#cajon [data-panel]').forEach(s => { s.hidden = s.dataset.panel !== cual; });
+  if (cual === 'avisos') { const d = new Date(Date.now() + 3600000); d.setMinutes(0 - d.getTimezoneOffset(), 0, 0); $('n_cuando').value = d.toISOString().slice(0, 16); }
+  pintarCajon(); $('cajon').classList.add('abierto');
+}
+document.querySelectorAll('#cajon [data-hoja]').forEach(b => { b.onclick = () => abrirCajon(b.dataset.hoja); });
+$('abrirCajon').onclick = () => $('cajon').classList.contains('abierto') ? $('cajon').classList.remove('abierto') : abrirCajon(hojaCajon);
+$('cerrarCajon').onclick = () => $('cajon').classList.remove('abierto');
+
+function pintarCajon() {
+  if (hojaCajon === 'chat') pintarChat();
+  if (hojaCajon === 'tareas') {
+    const listas = [...new Set(['tareas', ...tareas.map(t => t.lista)])], filas = [];
+    $('listas').replaceChildren(...listas.map(l => new Option(l)));
+    listas.forEach(l => { const suyas = tareas.filter(t => t.lista === l).sort((a, b) => a.hecha - b.hecha); if (suyas.length) filas.push(crear('h4', '', l), ...suyas.map(t => filaTarea(t, true))); });
+    $('verTareas').replaceChildren(...(filas.length ? filas : [crear('li', 'vacio', 'Sin tareas. Añade una aquí o dímela.')]));
+    $('limpiarHechas').hidden = !tareas.some(t => t.hecha);
+  }
+  if (hojaCajon === 'avisos') $('verAvisos').replaceChildren(...(avisos.length ? avisos.map(a => {
+    const li = crear('li'), s = crear('span', '', a.texto); s.append(crear('small', '', cuandoEs(a.cuando) + (a.repetir !== 'no' ? ` · ${REPETIR[a.repetir]}` : '')));
+    li.append(s, botonQuitar(a.texto, () => { avisos = avisos.filter(x => x !== a); guardarAvisos(); })); return li;
+  }) : [crear('li', 'vacio', 'Sin avisos. Prueba: «avísame mañana a las 8 de la reunión».')]));
+  if (hojaCajon === 'notas') $('verNotas').replaceChildren(...(notas.length ? notas.map((n, i) => { const li = crear('li'); li.append(crear('span', '', n), botonQuitar(n, () => { notas.splice(i, 1); guardarDato('jv_notas', notas); refrescar(); })); return li; }).reverse() : [crear('li', 'vacio', 'Sin notas todavía.')]));
+}
+function pintarChat() {
+  const q = llano($('buscarChat').value), filas = []; let dia = '';
+  historial.forEach(m => {
+    if (q && !llano(m.content).includes(q)) return;
+    if (m.t) { const d = new Date(m.t).toLocaleDateString('es-ES', {weekday: 'long', day: 'numeric', month: 'long'}); if (d !== dia) { dia = d; filas.push(crear('h4', '', mismoDia(new Date(m.t), new Date()) ? 'Hoy' : d)); } }
+    const caja = crear('div', m.role), texto = m.content.replace(/^\(de internet o de una foto\) /, ''); caja.append(crear('p', '', texto));
+    if (m.role === 'assistant') {
+      const pie = crear('div', 'pie'), c = crear('button', '', 'Copiar'), o = crear('button', '', 'Escuchar'); c.type = o.type = 'button';
+      c.onclick = () => copiar(texto); o.onclick = () => { desbloquear(); interrumpir(); hablar(limpiarVoz(texto), true); };
+      pie.append(c, o); caja.append(pie);
+    }
+    filas.push(caja);
+  });
+  $('mensajes').replaceChildren(...(filas.length ? filas : [crear('p', 'vacio', q ? 'No encuentro nada con eso.' : 'Todavía no hemos hablado.')]));
+  $('mensajes').scrollTop = $('mensajes').scrollHeight;
+}
+$('buscarChat').oninput = pintarChat;
+$('compartirChat').onclick = () => entregar(`Conversación con ${cfg.nombre}.txt`, historial.map(m => `${m.role === 'user' ? cfg.usuario || 'Yo' : cfg.nombre}: ${m.content}`).join('\n\n'), 'text/plain');
+$('vaciarChat').onclick = () => confirmar($('vaciarChat'), 'Vaciar', () => { historial = []; guardarDato('jv_hist', []); $('dicho').textContent = $('respuesta').textContent = ''; limpiarPantalla(); pintarChat(); });
+// Pide un segundo toque antes de borrar
+function confirmar(boton, texto, accion) {
+  if (boton.dataset.seguro) { delete boton.dataset.seguro; boton.textContent = texto; accion(); return brindis('Hecho'); }
+  boton.dataset.seguro = 1; boton.textContent = 'Toca otra vez para borrar';
+  setTimeout(() => { if (boton.dataset.seguro) { delete boton.dataset.seguro; boton.textContent = texto; } }, 3500);
+}
+async function entregar(nombre, texto, tipo) {
+  const f = new File([texto], nombre, {type: tipo});
+  try { if (navigator.canShare?.({files: [f]})) return await navigator.share({files: [f]}); } catch (e) { if (e.name === 'AbortError') return; }
+  const a = crear('a'); a.href = URL.createObjectURL(f); a.download = nombre; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 30000);
+}
+$('formTarea').onsubmit = e => { e.preventDefault(); if (nuevaTarea($('n_tarea').value, $('n_lista').value)) { $('n_tarea').value = ''; $('n_tarea').focus(); } };
+$('formNota').onsubmit = e => { e.preventDefault(); const t = $('n_nota').value.trim(); if (!t) return; notas.push(t); guardarDato('jv_notas', notas); $('n_nota').value = ''; refrescar(); };
+$('formAviso').onsubmit = e => {
+  e.preventDefault(); const ms = new Date($('n_cuando').value).getTime(), t = $('n_aviso').value.trim();
+  if (!t) return brindis('Escribe de qué te aviso'); if (!(ms > Date.now())) return brindis('Elige una hora que no haya pasado');
+  nuevoAviso(t, ms, $('n_repetir').value); $('n_aviso').value = ''; brindis(`Te avisaré ${cuandoEs(ms)}`);
+};
+$('n_repetir').append(...Object.entries(REPETIR).map(([v, t]) => new Option(t, v)));
+$('limpiarHechas').onclick = () => { tareas = tareas.filter(t => !t.hecha); guardarTareas(); };
+function refrescar() { pintarTarjetas(); pintarSaludo(); if ($('cajon').classList.contains('abierto')) pintarCajon(); }
+
+/* ───────────── Todo lo que puede hacer ───────────── */
+function abrirHoja(titulo, contenido) { despertar(); $('hojaTitulo').textContent = titulo; $('hojaCuerpo').replaceChildren(contenido); if (!$('hoja').open) $('hoja').showModal(); $('hojaCuerpo').scrollTop = 0; }
+$('cerrarHoja').onclick = () => $('hoja').close();
+$('hoja').onclick = e => { if (e.target === $('hoja')) $('hoja').close(); };
+const HERRAMIENTAS = [
+  ['Ahora mismo', [['rayo', 'Resumen del día', [{tipo: 'resumen'}]], ['diana', 'Enfoque 25 minutos', [{tipo: 'enfoque', minutos: 25, descanso: 5}]], ['crono', 'Cronómetro', [{tipo: 'cronometro', orden: 'empezar'}]], ['ojo', 'Mira esto', null, () => $('mirar').click()],
+    ['lista', 'Tareas', null, () => abrirCajon('tareas')], ['campana', 'Nuevo aviso', null, () => abrirCajon('avisos')], ['sol', 'El tiempo', null, () => verTiempo()], ['dado', 'Tirar un dado', [{tipo: 'azar', que: 'dado'}]], ['moneda', 'Cara o cruz', [{tipo: 'azar', que: 'moneda'}]]]],
+  ['Sonidos para dormir o concentrarse', [['lluvia', 'Lluvia', 'lluvia'], ['onda', 'Mar', 'mar'], ['aire', 'Viento', 'viento'], ['fuego', 'Chimenea', 'fuego'], ['altavoz', 'Ruido suave', 'ruido'], ['mudo', 'Parar', 'parar']]],
+];
+const EJEMPLOS = ['Apunta leche y huevos en la compra', 'Avísame cada día a las 9 de beber agua', '¿Cómo se dice «¿dónde está el metro?» en inglés?', '¿Cuánto son 50 euros en dólares?', 'Ponte de color rojo', 'Explícame las fracciones con un ejemplo', '¿Quién ganó el último partido del Real Madrid?', 'Busca zapatillas en Amazon', 'Hazme un plan para estudiar esta semana'];
+$('abrirMas').onclick = () => {
+  const caja = crear('div');
+  HERRAMIENTAS.forEach(([titulo, cosas]) => {
+    const r = crear('div', 'rejilla'); caja.append(crear('h3', '', titulo), r);
+    cosas.forEach(([dibujo, nombre, que, accion]) => {
+      const b = crear('button'); b.type = 'button'; b.append(icono(dibujo), nombre); r.append(b);
+      b.onclick = () => {
+        desbloquear(); $('hoja').close();
+        if (accion) return accion();
+        if (typeof que === 'string') return que === 'parar' ? pararAmbiente() : ponerAmbiente(que);
+        preguntar(nombre, {directas: que});
+      };
+    });
+  });
+  const ej = crear('div', 'ejemplos'); caja.append(crear('h3', '', 'También puedes decirme'), ej);
+  EJEMPLOS.forEach(t => { const b = crear('button', '', t); b.type = 'button'; b.onclick = () => preguntar(t); ej.append(b); });
+  abrirHoja('¿Qué hacemos?', caja);
+};
+/* ───────────── Ajustes: cada cambio se guarda y se ve al momento ───────────── */
+const FONDOS = {aurora: 'Aurora', degradado: 'Resplandor', estrellas: 'Estrellas', cuadricula: 'Cuadrícula', negro: 'Negro puro'};
+const uno = n => Number(n).toLocaleString('es-ES'), porciento = n => Math.round(n * 100) + ' %';
+const C = {   // tipos de campo
+  texto: (k, nombre, ayuda = '', pista = '') => ({k, tipo: 'texto', nombre, ayuda, pista}), clave: (k, nombre, ayuda = '') => ({k, tipo: 'clave', nombre, ayuda}),
+  area: (k, nombre, ayuda = '', pista = '', filas = 4) => ({k, tipo: 'area', nombre, ayuda, pista, filas}), si: (k, nombre, ayuda = '') => ({k, tipo: 'si', nombre, ayuda}),
+  rango: (k, nombre, min, max, paso, ver = uno, ayuda = '') => ({k, tipo: 'rango', nombre, min, max, paso, ver, ayuda}), elige: (k, nombre, opciones, ayuda = '') => ({k, tipo: 'elige', nombre, opciones, ayuda}),
+  libre: (nombre, pintar) => ({tipo: 'libre', nombre, pintar}),
+};
+const AJUSTES = [
+  {id: 'general', icono: 'clave', nombre: 'Conexión', grupos: [
+    {titulo: 'Tus claves', campos: [
+      C.clave('clave', 'Clave de Groq (empieza por gsk_)', 'Gratis en console.groq.com → API Keys. Hace falta siempre: es la que entiende tu voz.'),
+      C.clave('claveClaude', 'Clave de Claude (opcional y de pago, empieza por sk-ant-)', 'Se crea en platform.claude.com. Contesta mejor y busca mejor.'),
+      C.libre('Comprobar que todo funciona', c => { const f = crear('div', 'fila'), b = crear('button', '', 'Comprobar todo'), r = crear('span', 'nota'); b.type = 'button'; b.id = 'probarClave'; r.id = 'resClave'; b.onclick = comprobarTodo; f.append(b, r); c.append(f); })]},
+    {titulo: 'Uso de Claude', nota: 'Solo cuenta si has puesto su clave.', campos: [
+      C.elige('usoClaude', 'Cuándo usar Claude', {siempre: 'Siempre', dificil: 'Solo lo difícil'}, '«Solo lo difícil» deja las órdenes sencillas al plan gratis de Groq.'),
+      C.elige('nivelClaude', 'Calidad', {barato: 'Barato', equilibrado: 'Equilibrado', maximo: 'Máxima'}),
+      C.rango('limite', 'Tope de gasto al mes', 0, 50, 1, n => +n ? `${n} $` : 'Sin tope', 'Al llegar, sigo con el plan gratis hasta el mes siguiente.'),
+      C.libre('Gasto', c => { const g = gasto(), p = crear('p', 'nota', `Este mes: unos ${g.usd.toLocaleString('es-ES', {maximumFractionDigits: 3})} $ en ${g.n} consultas. Es un cálculo aproximado hecho en este iPad; el dato exacto está en tu cuenta de Claude.`); p.id = 'gastoMes'; c.append(p); })]},
+    {titulo: 'Privacidad', campos: [C.libre('Privacidad', c => c.append(crear('p', 'nota', 'Las claves se guardan solo en este iPad. Tu voz, tus frases, las fotos que me enseñes y lo que sé de ti se envían a Groq para contestar. Con la clave de Claude, lo que pienso y busco se envía a Anthropic.')))]}]},
+  {id: 'perfil', icono: 'persona', nombre: 'Sobre ti', grupos: [
+    {campos: [C.texto('usuario', 'Cómo te llamo', '', 'Tu nombre, o «señor»'), C.texto('ciudad', 'Tu ciudad', 'Para el tiempo y las búsquedas cercanas.', 'Ej.: Sevilla'), C.elige('trato', 'Cómo te trato', {tu: 'De tú', usted: 'De usted'})]},
+    {titulo: 'Lo que sé de ti', campos: [C.libre('Memoria: lo que sé de ti', c => { const t = crear('textarea'); t.id = 'f_memoria'; t.rows = 8; t.placeholder = 'Una cosa por línea\nMe gusta…'; t.setAttribute('aria-label', 'Lo que sé de ti'); t.value = memoria.join('\n'); t.onchange = () => { memoria = t.value.split('\n').map(l => l.trim()).filter(Boolean).slice(-40); guardarDato('jv_memoria', memoria); }; c.append(crear('small', '', 'Una cosa por línea. Puedes cambiarlo o borrarlo; también me lo puedes contar hablando.'), t); })]}]},
+  {id: 'cerebro', icono: 'cerebro', nombre: 'Personalidad', grupos: [
+    {campos: [C.texto('nombre', 'Nombre del asistente', 'Es también la palabra que me despierta en manos libres.'),
+      C.elige('personalidad', 'Carácter', {colega: 'Colega', mayordomo: 'Mayordomo', profesional: 'Serio', divertido: 'Divertido', sarcastico: 'Sarcástico', profe: 'Profesor', entrenador: 'Entrenador'}),
+      C.elige('largo', 'Respuestas', {corto: 'Muy cortas', normal: 'Normales', detalle: 'Con detalle'}), C.area('instrucciones', 'Instrucciones tuyas', '', 'Ej.: explícame las cosas fáciles, con un ejemplo', 3)]},
+    {titulo: 'Capacidades', campos: [C.si('web', 'Buscar en internet', 'Cuando haga falta información actual.'), C.si('aFondo', 'Pensar siempre a fondo', 'Más lento y gasta más.'), C.si('sugerencias', 'Proponerte cómo seguir', 'Botones con ideas después de cada respuesta.')]}]},
+  {id: 'voz', icono: 'altavoz', nombre: 'Voz', grupos: [
+    {campos: [C.si('leerVoz', 'Contestar en voz alta', 'Si lo apagas, contesto solo por escrito.'),
+      C.libre('Voz', c => { const s = crear('select'), f = crear('div', 'fila'), b = crear('button', '', 'Probar voz'), e = crear('span', 'nota'); s.id = 'f_vozId'; s.setAttribute('aria-label', 'Voz'); b.type = 'button'; b.id = 'probarVoz'; e.id = 'estadoVoz'; f.style.marginTop = '11px'; f.append(b, e);
+        c.append(crear('span', '', 'Voz'), crear('small', '', 'Las de hombre se descargan una vez (unos 90 MB, mejor con wifi) y luego se generan en el iPad.'), s, f); rellenarVoces(s); s.onchange = () => cambiar('vozId', s.value); b.onclick = probarVoz; }),
+      C.rango('velocidad', 'Velocidad', 0.8, 1.35, 0.05, n => uno(n) + '×'), C.rango('tono', 'Tono', 0.82, 1.12, 0.02, n => n < 0.95 ? 'grave' : n > 1.04 ? 'agudo' : 'normal'), C.rango('volumen', 'Volumen', 0, 1.5, 0.05, porciento)]}]},
+  {id: 'oido', icono: 'micro', nombre: 'Escucha', grupos: [
+    {campos: [C.si('seguir', 'Conversación seguida', 'Vuelvo a escuchar después de contestar.'), C.rango('pausa', 'Cuánto espero cuando te callas', 0.7, 2.6, 0.1, n => uno(n) + ' s'), C.rango('espera', 'Cuánto espero a que empieces', 3, 15, 1, n => n + ' s'),
+      C.rango('sensibilidad', 'Sensibilidad del micrófono', 0.5, 2, 0.1, n => n < 0.8 ? 'baja (sitios con ruido)' : n > 1.3 ? 'alta (hablas flojito)' : 'normal')]},
+    {titulo: 'Manos libres', campos: [C.texto('palabras', 'Otras palabras que me despiertan', 'Separadas por comas, además de mi nombre.', 'Ej.: compadre, computadora')]},
+    {titulo: 'Sonido al escuchar', campos: [C.si('sonidos', 'Avisar al empezar y al terminar'), C.elige('tonoAviso', 'Tipo de sonido', {suave: 'Suave', digital: 'Digital', grave: 'Grave', cristal: 'Cristal'})]}]},
+  {id: 'aspecto', icono: 'paleta', nombre: 'Aspecto', grupos: [
+    {titulo: 'Forma', campos: [C.libre('Forma: núcleo, esfera, cristal, rostro…', c => { const r = crear('div', 'caras'); c.append(r); Object.entries(NOMBRES_CARAS).forEach(([v, n]) => { const b = crear('button'), l = crear('canvas'); b.type = 'button'; b.dataset.cara = v; l.width = 240; l.height = 180; l.dataset.mini = v; b.append(l, n); b.onclick = () => cambiar('cara', v); r.append(b); }); marcar(r, 'cara', cfg.cara); }),
+      C.rango('tamCara', 'Tamaño', 0.7, 1.3, 0.05, porciento), C.rango('brillo', 'Intensidad de la luz', 0.5, 1.4, 0.05, porciento)]},
+    {titulo: 'Color', campos: [C.libre('Color', c => { const r = crear('div', 'colores'); r.id = 'colores'; r.style.marginTop = 0; c.append(r); pintarColores(r); })]},
+    {titulo: 'Fondo', campos: [C.libre('Fondo', c => { const r = crear('div', 'fondos'); r.style.marginTop = 0; c.append(r); Object.entries(FONDOS).forEach(([v, n]) => { const b = crear('button', '', n); b.type = 'button'; b.dataset.elfondo = v; b.onclick = () => cambiar('fondo', v); r.append(b); }); marcar(r, 'elfondo', cfg.fondo); })]},
+    {titulo: 'Letra', campos: [C.elige('escala', 'Tamaño de las respuestas', {0.88: 'Pequeña', 1: 'Normal', 1.2: 'Grande', 1.4: 'Muy grande'}), C.elige('relojEstilo', 'Letra del reloj', {fino: 'Fina', grueso: 'Gruesa', digital: 'Digital', elegante: 'Elegante'})]}]},
+  {id: 'pantalla', icono: 'tele', nombre: 'Pantalla', grupos: [
+    {titulo: 'Qué se ve', campos: [C.si('wTiempo', 'El tiempo'), C.si('wAvisos', 'Próximos avisos'), C.si('wTareas', 'Tareas'), C.si('saludo', 'Saludo'), C.si('segundos', 'Segundos en el reloj')]},
+    {titulo: 'Botones rápidos', campos: [C.area('rapidos', 'Frases de los botones', 'Una por línea. Déjalo vacío para quitarlos.', '', 5)]},
+    {titulo: 'Descanso', campos: [C.elige('reloj', 'Reloj de reposo', {0: 'Nunca', 1: '1 min', 3: '3 min', 10: '10 min', 30: '30 min'}, 'Tras ese rato sin usarlo se queda solo el reloj.'), C.elige('noche', 'Luz cálida de noche', {no: 'No', auto: 'De 22 a 7', siempre: 'Siempre'}), C.si('ahorro', 'Ahorrar batería', 'Anima a la mitad de velocidad.')]}]},
+  {id: 'rutinas', icono: 'repetir', nombre: 'Rutinas', grupos: [
+    {nota: 'Di el nombre de la rutina y hago todo lo que pongas, en orden.', campos: [C.area('rutinas', 'Tus rutinas', 'Una por línea: el nombre, dos puntos y las órdenes separadas por punto y coma.', 'Me voy: qué tiempo hace; apunta coger las llaves', 7)]},
+    {titulo: 'Resumen del día', campos: [C.si('resumenNoticias', 'Incluir las noticias', 'Tiempo, avisos, tareas y dos titulares.')]}]},
+  {id: 'atajos', icono: 'rayo', nombre: 'Atajos del iPad', grupos: [
+    {nota: 'Los atajos me dejan hacer cosas en el iPad. Marca los que hayas creado.', campos: [C.si('atInicio', 'Tengo «Jarvis Inicio»', 'Vuelve al iPad normal.'), C.si('atTemp', 'Tengo «Jarvis Temporizador»'), C.si('atAlarma', 'Tengo «Jarvis Alarma»', 'Suena aunque yo esté cerrado.'), C.si('atRec', 'Tengo «Jarvis Recordatorio»', 'Avisa aunque yo esté cerrado.'),
+      C.libre('Cómo crear los atajos', c => { c.className = ''; c.innerHTML = '<details><summary>Cómo crearlos en la app Atajos</summary><p class="nota">En cada uno: botón +, añade la acción y ponle al atajo el nombre exacto. «Entrada del atajo» sale al tocar el campo, en las variables. Los nombres pueden variar un poco según tu versión.</p><ol><li><b>Jarvis Inicio</b>: «Ir a la pantalla de inicio».</li><li><b>Jarvis Temporizador</b>: «Iniciar temporizador» y, como número de minutos, Entrada del atajo.</li><li><b>Jarvis Alarma</b>: «Crear alarma» y, como hora, Entrada del atajo.</li><li><b>Jarvis Recordatorio</b>: primero «Obtener fechas de la entrada» (de Entrada del atajo). Después «Añadir nuevo recordatorio»: texto = Entrada del atajo, aviso = Fechas.</li></ol></details>'; })]},
+    {titulo: 'Otros atajos tuyos', campos: [C.area('atajos', 'Lista de atajos', 'Uno por línea: «Nombre: para qué sirve».', 'Música: pone mi lista favorita\nLuz: enciende o apaga la luz')]}]},
+  {id: 'datos', icono: 'caja', nombre: 'Datos', grupos: [
+    {titulo: 'Copia de seguridad', nota: 'Guarda ajustes, tareas, avisos, notas, memoria y conversación. Las claves no se incluyen.', campos: [C.libre('Copia de seguridad: guardar y recuperar', c => { const f = crear('div', 'fila'), a = crear('button', '', 'Guardar copia'), b = crear('button', '', 'Recuperar copia'); a.type = b.type = 'button'; a.id = 'guardarCopia'; a.onclick = guardarCopia; b.onclick = () => $('copia').click(); f.append(a, b); c.append(f); })]},
+    {titulo: 'Uso de hoy', campos: [C.libre('Uso', c => { const u = leer('jv_usos', {}), p = crear('p', 'nota', `Audios enviados hoy: ${u.dia === new Date().toDateString() ? u.n : 0}. El plan gratuito de Groq tiene un límite diario.`); p.id = 'usos'; c.append(p); })]},
+    {titulo: 'Versión', campos: [C.libre('Buscar actualización', c => { const f = crear('div', 'fila'), b = crear('button', '', 'Buscar actualización'); b.type = 'button'; b.onclick = async () => { b.textContent = 'Buscando…'; const n = await versionPublicada(); b.textContent = !n ? 'No he podido mirarlo' : n === VERSION ? 'Tienes la última' : 'Actualizando…'; if (n && n !== VERSION) { sessionStorage.removeItem('jv_version'); location.reload(); } }; f.append(b, crear('span', 'nota', `Tienes la ${VERSION}. Me actualizo solo.`)); c.append(f); })]},
+    {titulo: 'Borrar', campos: [C.libre('Borrar conversación, tareas, notas, avisos y memoria', c => { const f = crear('div', 'fila'), a = crear('button', 'peligro', 'Borrar todo lo que sé'), b = crear('button', 'peligro', 'Ajustes de fábrica'); a.type = b.type = 'button'; a.id = 'olvidar';
+      a.onclick = () => confirmar(a, 'Borrar todo lo que sé', olvidarTodo);
+      b.onclick = () => confirmar(b, 'Ajustes de fábrica', () => { const {clave, claveClaude} = cfg; localStorage.setItem('jv_cfg', JSON.stringify({clave, claveClaude})); location.reload(); }); c.append(crear('small', '', '«Ajustes de fábrica» conserva tus claves y tus datos.'), f); f.style.marginTop = '11px'; f.append(a, b); })]}]},
+];
+
+const CAMPOS = AJUSTES.flatMap(s => s.grupos.flatMap(g => g.campos)).filter(c => c.k);
+let seccionAbierta = '';
+function marcar(caja, dato, valor) { caja.querySelectorAll(`[data-${dato}]`).forEach(b => { const si = b.dataset[dato] === String(valor); b.classList.toggle('elegido', si); b.setAttribute('aria-pressed', si); }); }
+
+function pintarCampo(c) {
+  if (c.tipo === 'libre') { const d = crear('div', 'campo'); c.pintar(d); return d; }
+  const d = crear(c.tipo === 'elige' ? 'div' : 'label', 'campo'), nombre = crear('span', '', c.nombre), ayuda = c.ayuda ? crear('small', '', c.ayuda) : null;
+  if (c.tipo === 'si') {
+    d.classList.add('interruptor'); const i = crear('input'); i.type = 'checkbox'; i.id = 'f_' + c.k; i.checked = !!cfg[c.k]; i.setAttribute('role', 'switch');
+    i.onchange = () => cambiar(c.k, i.checked); if (ayuda) nombre.append(ayuda); d.append(nombre, i); return d;
+  }
+  if (c.tipo === 'elige') {
+    const s = crear('div', 'segmento'); s.dataset.k = c.k;
+    Object.entries(c.opciones).sort((a, b) => isNaN(a[0]) ? 0 : a[0] - b[0]).forEach(([v, t]) => { const b = crear('button', '', t); b.type = 'button'; b.dataset.v = v; b.onclick = () => { cambiar(c.k, typeof cfg[c.k] === 'number' ? Number(v) : v); marcar(s, 'v', v); }; s.append(b); });
+    marcar(s, 'v', cfg[c.k]); d.append(nombre); if (ayuda) d.append(ayuda); d.append(s); return d;
+  }
+  if (c.tipo === 'rango') {
+    d.classList.add('rango'); const v = crear('b', '', c.ver(cfg[c.k])), i = crear('input'); i.type = 'range'; i.min = c.min; i.max = c.max; i.step = c.paso; i.value = cfg[c.k]; i.id = 'f_' + c.k;
+    i.oninput = () => { v.textContent = c.ver(i.value); cambiar(c.k, Number(i.value)); }; nombre.append(v); d.append(nombre); if (ayuda) d.append(ayuda); d.append(i); return d;
+  }
+  const i = crear(c.tipo === 'area' ? 'textarea' : 'input'); i.id = 'f_' + c.k; i.value = cfg[c.k]; i.placeholder = c.pista || ''; if (c.tipo === 'area') i.rows = c.filas;
+  if (c.k === 'instrucciones') i.maxLength = 600;
+  if (c.tipo === 'clave') { i.type = 'password'; i.autocapitalize = 'off'; i.spellcheck = false; } i.autocomplete = 'off';
+  i.oninput = () => cambiar(c.k, i.value.trim(), true); i.onchange = () => { ordenarClaves(); cambiar(c.k, cfg[c.k]); };
+  d.append(nombre); if (ayuda) d.append(ayuda); d.append(i); return d;
+}
+function pintarGrupo(g, campos = g.campos) {
+  const caja = crear('section', 'grupo'); if (g.titulo) caja.append(crear('h3', '', g.titulo)); if (g.nota) caja.append(crear('p', 'nota', g.nota));
+  caja.append(...campos.map(pintarCampo)); return caja;
+}
+function irA(id) {
+  const s = AJUSTES.find(x => x.id === id) || AJUSTES[0];
+  seccionAbierta = s.id; $('buscarAjuste').value = '';
+  document.querySelectorAll('[data-ir]').forEach(b => b.classList.toggle('activo', b.dataset.ir === s.id));
+  $('tituloSeccion').textContent = s.nombre;
+  $('cuerpoAjustes').replaceChildren(...s.grupos.map(g => pintarGrupo(g))); $('cuerpoAjustes').scrollTop = 0;
+  if (s.id === 'voz') pintarDescarga(vozPidiendo ? 0 : null);
+}
+$('secciones').append(...AJUSTES.map(s => { const b = crear('button'); b.type = 'button'; b.dataset.ir = s.id; b.append(icono(s.icono), s.nombre); b.onclick = () => irA(s.id); return b; }));
+$('version').textContent = `Versión ${VERSION}`;
+$('buscarAjuste').oninput = () => {
+  const q = llano($('buscarAjuste').value); if (!q) return irA(seccionAbierta || 'general');
+  const cajas = AJUSTES.flatMap(s => s.grupos.map(g => { const va = g.campos.filter(c => llano([c.nombre, c.ayuda, g.titulo, s.nombre, ...Object.values(c.opciones || {})].join(' ')).includes(q)); return va.length ? pintarGrupo({...g, titulo: [s.nombre, g.titulo].filter(Boolean).join(': ')}, va) : null; })).filter(Boolean);
+  if ($('cuerpoAjustes')) $('tituloSeccion').textContent = 'Resultados';
+  document.querySelectorAll('[data-ir]').forEach(b => b.classList.remove('activo'));
+  $('cuerpoAjustes').replaceChildren(...(cajas.length ? cajas : [crear('p', 'vacio', 'No hay ningún ajuste con esa palabra.')]));
+};
+
+function pintarColores(r = $('colores')) {
+  if (!r) return;
+  const libre = crear('label'), i = crear('input'); i.type = 'color'; i.value = cfg.colorPropio; i.setAttribute('aria-label', 'Elegir otro color'); libre.append(i); libre.className = cfg.tema === 'propio' ? 'elegido' : '';
+  i.oninput = () => { cfg.colorPropio = i.value; cambiar('tema', 'propio'); libre.className = 'elegido'; r.querySelectorAll('button').forEach(b => b.classList.remove('elegido')); };
+  r.replaceChildren(...Object.entries(TEMAS).map(([nombre, c]) => { const b = crear('button', nombre === cfg.tema ? 'elegido' : ''); b.type = 'button'; b.title = nombre; b.setAttribute('aria-label', 'Color ' + nombre); b.style.background = `rgb(${c})`; b.onclick = () => { cambiar('tema', nombre); pintarColores(); }; return b; }), libre);
+}
+function rellenarVoces(caja) {
+  const s = caja?.append ? caja : $('f_vozId'); if (!s) return;
+  const grupo = (nombre, opciones) => { const o = document.createElement('optgroup'); o.label = nombre; o.append(...opciones); return o; };
+  s.replaceChildren(grupo('De hombre, naturales (recomendadas)', NEURALES.map(v => new Option(v.nombre, 'n:' + v.id))), grupo('Voces del iPad', [new Option('Automática del iPad', 's:'), ...voces().map(v => new Option(`${v.name} (${v.lang})`, 's:' + v.name))]));
+  s.value = cfg.vozId; if (s.selectedIndex < 0) s.value = 'n:davefx';
+}
+if (window.speechSynthesis) speechSynthesis.onvoiceschanged = () => rellenarVoces();
+
+function aplicarAspecto() {
+  const raiz = document.documentElement.style; raiz.setProperty('--a', colorTema().join(',')); raiz.setProperty('--escala', cfg.escala);
+  document.body.dataset.fondo = cfg.fondo; document.body.dataset.reloj = cfg.relojEstilo;
+}
+function aplicarTodo(ciudad) { aplicarAspecto(); pintarSilencio(); pintarReloj(); pintarSaludo(); pintarTarjetas(); pintarRapidos(); atenuarAmbiente(); if (ganancia) ganancia.gain.value = cfg.volumen; if (ciudad) pintarClima(); }
+let relojCiudad = 0;
+function cambiar(k, valor, escribiendo) {
+  cfg[k] = valor; if (k === 'nombre' && !valor && !escribiendo) cfg.nombre = 'Jarvis';
   guardarDato('jv_cfg', cfg);
-  aplicarAspecto(); pintarRapidos(); pintarClima();
-  if (cfg.clave) prepararVoz();
+  if (k === 'ciudad') { clearTimeout(relojCiudad); relojCiudad = setTimeout(pintarClima, escribiendo ? 900 : 0); }
+  if (k === 'cara') marcar($('cuerpoAjustes'), 'cara', valor); if (k === 'fondo') marcar($('cuerpoAjustes'), 'elfondo', valor);
+  if (k === 'tonoAviso' || k === 'sonidos') { desbloquear(); aviso(true); }
+  aplicarTodo();
+}
+function ordenarClaves() {
+  ['clave', 'claveClaude'].forEach(k => { cfg[k] = String(cfg[k]).replace(/[\s\u200b-\u200d\ufeff]/g, ''); });   // espacios colados al pegar
+  if (cfg.clave.startsWith('sk-ant-')) { cfg.claveClaude = cfg.clave; cfg.clave = claveAntes.startsWith('sk-ant-') ? '' : claveAntes; }   // pegada en la casilla equivocada
+  if ($('f_clave')) { $('f_clave').value = cfg.clave; $('f_claveClaude').value = cfg.claveClaude; }
+  guardarDato('jv_cfg', cfg);
+}
+let claveAntes = '';
+function abrirAjustes(id) {
+  interrumpir(); cerrarMic(); despertar(); claveAntes = cfg.clave;
+  $('cajon').classList.remove('abierto'); if ($('hoja').open) $('hoja').close();
+  irA(typeof id === 'string' ? id : seccionAbierta || 'general');
+  if (!$('ajustes').open) $('ajustes').showModal();
 }
 $('abrirAjustes').onclick = () => { desbloquear(); abrirAjustes(); };
-$('guardar').onclick = () => { recoger(); $('ajustes').close(); };
-$('ajustes').addEventListener('close', () => { despertar(); ponEstado('reposo'); if (cfg.manos) manosLibres(); });
-$('probarVoz').onclick = async () => {
-  desbloquear(); recoger();
-  if (vozNeural() && !(await vozDisponible())) {
-    $('estadoVoz').textContent = vozError ? `No se pudo cargar: ${vozError}` : 'Descargando la voz. Cuando ponga «Voz lista», vuelve a tocar Probar.';
-    return;
-  }
-  await hablar(`Hola. Soy ${cfg.nombre}. A tu servicio. ¿En qué puedo ayudarte hoy?`);
-  pintarDescarga(null);
-};
+$('guardar').onclick = () => { document.activeElement?.blur(); $('ajustes').close(); };
+$('ajustes').addEventListener('close', () => {
+  ordenarClaves(); if (!cfg.nombre) cambiar('nombre', '');
+  despertar(); ponEstado('reposo'); aplicarTodo(); if (cfg.clave) prepararVoz(); if (cfg.manos) manosLibres();
+});
+async function probarVoz() {
+  desbloquear();
+  if (vozNeural() && !(await vozDisponible())) { $('estadoVoz').textContent = vozError ? `No se pudo cargar: ${vozError}` : 'Descargando la voz. Cuando ponga «Voz lista», vuelve a tocar Probar.'; return; }
+  await hablar(`Hola. Soy ${cfg.nombre}. A tu servicio. ¿En qué puedo ayudarte hoy?`, true); pintarDescarga(null);
+}
 // Prueba de verdad cada capacidad con tu clave, desde tu iPad
-$('probarClave').onclick = async () => {
-  recoger();
-  const res = $('resClave');
+async function comprobarTodo() {
+  ordenarClaves(); const res = $('resClave');
   res.textContent = 'Comprobando…';
-  try {
-    const r = await groq('models', {metodo: 'GET'});
-    if (!r.ok) { res.textContent = (await errorGroq(r)).message; return; }
-  } catch (e) { res.textContent = e.message; return; }
+  try { const r = await groq('models', {metodo: 'GET'}); if (!r.ok) { res.textContent = (await errorGroq(r)).message; return; } } catch (e) { res.textContent = e.message; return; }
   const lineas = ['✓ Clave'];
-  const probar = async (nombre, prueba) => {
-    res.textContent = [...lineas, `… ${nombre}`].join('\n');
-    try { await prueba(); lineas.push(`✓ ${nombre}`); }
-    catch (e) { lineas.push(`✗ ${nombre}: ${e.message}`); }
-  };
+  const probar = async (nombre, prueba) => { res.textContent = [...lineas, `… ${nombre}`].join('\n'); try { await prueba(); lineas.push(`✓ ${nombre}`); } catch (e) { lineas.push(`✗ ${nombre}: ${e.message}`); } };
   if (cfg.claveClaude) await probar('Claude (de pago)', () => claude(CLAUDE_RAPIDO, {max: 500, messages: [{role:'user', content:'Di solo: listo.'}]}));
   await probar('Cerebro', () => pensar('Di solo: listo.'));
   if (cfg.web) await probar('Internet', () => buscarEnWeb('¿Cuál es la noticia más destacada de hoy en España? Búscala.', 'noticias de hoy España'));
-  const c = document.createElement('canvas'); c.width = c.height = 128;
-  const x = c.getContext('2d'); x.fillStyle = '#d00'; x.fillRect(0, 0, 128, 128);
+  const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#d00'; x.fillRect(0, 0, 128, 128);
   await probar('Vista', () => ver(c.toDataURL('image/jpeg'), '¿De qué color es?'));
   res.textContent = lineas.join('\n');
-};
-$('olvidar').onclick = () => {
-  historial = []; notas = []; memoria = []; ultimaFoto = null; $('f_memoria').value = '';
-  guardarDato('jv_hist', []); guardarDato('jv_notas', []); guardarDato('jv_memoria', []);
-  $('dicho').textContent = $('respuesta').textContent = ''; limpiarPantalla();
-  $('usos').textContent = 'Conversación, notas y memoria borradas.';
-  $('olvidar').textContent = 'Borrado ✓';
+}
+function olvidarTodo() {
+  historial = []; notas = []; memoria = []; tareas = []; avisos = []; ultimaFoto = null;
+  ['jv_hist', 'jv_notas', 'jv_memoria', 'jv_tareas', 'jv_avisos'].forEach(k => guardarDato(k, []));
+  $('dicho').textContent = $('respuesta').textContent = ''; limpiarPantalla(); refrescar();
+}
+const DATOS = {jv_hist: () => historial, jv_notas: () => notas, jv_memoria: () => memoria, jv_tareas: () => tareas, jv_avisos: () => avisos};
+function guardarCopia() {
+  const {clave, claveClaude, ...sinClaves} = cfg;
+  entregar(`Copia de Jarvis ${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify({jarvis: 1, cfg: sinClaves, ...Object.fromEntries(Object.entries(DATOS).map(([k, f]) => [k, f()]))}), 'application/json');
+}
+$('copia').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = ''; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text()); if (d.jarvis !== 1 || typeof d.cfg !== 'object') throw 0;
+    const limpio = Object.fromEntries(Object.entries(d.cfg).filter(([k, v]) => k in cfg && typeof v === typeof cfg[k] && !k.startsWith('clave')));
+    guardarDato('jv_cfg', {...cfg, ...limpio}); Object.keys(DATOS).forEach(k => { if (Array.isArray(d[k])) guardarDato(k, d[k]); }); location.reload();
+  } catch { brindis('Ese archivo no es una copia mía'); }
 };
 
 /* ── Se actualiza sola cuando hay una versión nueva publicada ── */
+async function versionPublicada() { try { return (await (await fetch(location.pathname + '?nocache=' + Date.now(), {cache: 'no-store'})).text()).match(/const VERSION = '([\d.]+)'/)?.[1]; } catch { return null; } }
 async function buscarActualizacion() {
-  try {
-    const t = await (await fetch(location.pathname + '?nocache=' + Date.now(), {cache: 'no-store'})).text();
-    const nueva = t.match(/const VERSION = '([\d.]+)'/)?.[1];
-    if (!nueva || nueva === VERSION || sessionStorage.getItem('jv_version') === nueva) return;
-    if (ocupado || captura || $('ajustes').open || timers.length) return;
-    sessionStorage.setItem('jv_version', nueva);
-    location.reload();
-  } catch {}
+  const nueva = await versionPublicada();
+  if (!nueva || nueva === VERSION || sessionStorage.getItem('jv_version') === nueva) return;
+  if (ocupado || captura || $('ajustes').open || $('hoja').open || $('cajon').classList.contains('abierto') || timers.length || ambiente || $('texto').value) return;
+  sessionStorage.setItem('jv_version', nueva);
+  location.reload();
 }
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) { interrumpir(); cerrarMic(); return; }
-  despertar(); pintarReloj(); pintarClima(); buscarActualizacion();
+  despertar(); pintarReloj(); pintarSaludo(); pintarClima(); buscarActualizacion();
   if (desbloqueado) { audio(); pantallaEncendida(); }
   if (cfg.manos && desbloqueado) manosLibres();
 });
 
-aplicarAspecto(); pintarManos(); pintarTimers(); pintarRapidos(); pintarReloj(); pintarClima(); ponEstado('reposo');
-setInterval(pintarReloj, 5000);
+pintarManos(); pintarTimers(); aplicarTodo(true); ponEstado('reposo');
+setInterval(pintarReloj, 1000);
+setInterval(() => { pintarTarjetas(); pintarSaludo(); }, 60000);
 setInterval(pintarClima, 30 * 60000);
 setInterval(buscarActualizacion, 10 * 60000);
 buscarActualizacion();
 if (cfg.manos) ponEstado('reposo', 'Toca la cara para activar manos libres');
-if (!cfg.clave) $('respuesta').textContent = 'Hola. Para despertarme, abre Ajustes y pega tu clave.';
 // Si la voz ya está descargada, se deja cargada para que conteste al momento
 (async () => {
   const v = vozNeural();
