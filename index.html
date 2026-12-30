@@ -422,7 +422,7 @@ button svg{vertical-align:middle}.fila button,.columna>button,.mitad button{disp
 
 
 'use strict';
-const VERSION = '5.0';
+const VERSION = '5.1';
 const $ = id => document.getElementById(id);
 const dormir = ms => new Promise(r => setTimeout(r, ms));
 const leer = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
@@ -430,7 +430,7 @@ const guardarDato = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v))
 
 let cfg = Object.assign({clave:'', nombre:'Jarvis', usuario:'', ciudad:'', voz:'', seguir:false, manos:false,
   atInicio:false, atTemp:false, atAlarma:false, atRec:false, atajos:'', web:true, aFondo:false, claveClaude:'',
-  vozId:'n:davefx', velocidad:1, tono:0.96, pausa:1.3, sonidos:true, tema:'cian', cara:'nucleo', escala:1, reloj:3,
+  vozId:'n:davefx', velocidad:1, tono:0.96, pausa:1.3, permisoMic:'fijo', sonidos:true, tema:'cian', cara:'nucleo', escala:1, reloj:3,
   personalidad:'colega', largo:'normal', instrucciones:'',
   colorPropio:'#5ce1e6', fondo:'aurora', tamCara:1, brillo:1, relojEstilo:'fino', segundos:false, noche:'no', luz:'viva', gestos:true, movimiento:1, letra:'sistema', zen:false, wHabitos:true, wFechas:true, ahorro:false,
   wTiempo:true, wTareas:true, wAvisos:true, saludo:true, sugerencias:true, trato:'tu', leerVoz:true, volumen:1,
@@ -1111,7 +1111,7 @@ function audio() {
   if (ac.state !== 'running') ac.resume().catch(() => {});
   return ac;
 }
-function sesion(tipo) { if (grabandoClase && tipo === 'playback') return; try { if (navigator.audioSession) navigator.audioSession.type = tipo; } catch {} }
+function sesion(tipo) { if (tipo === 'playback' && (grabandoClase || micVivo())) return; try { if (navigator.audioSession) navigator.audioSession.type = tipo; } catch {} }
 async function pantallaEncendida() { try { cerrojo = await navigator.wakeLock.request('screen'); } catch {} }
 
 // iOS solo deja sonar si la primera vez ocurre dentro de un toque
@@ -1419,14 +1419,21 @@ const aviso = sube => {
 
 /* ───────────── Micrófono ───────────── */
 let micro = null;
+const micVivo = () => !!micro && micro.getAudioTracks().some(t => t.readyState === 'live');
 async function abrirMic() {
-  if (micro && micro.getAudioTracks().some(t => t.readyState === 'live')) return micro;
+  if (micVivo()) {
+    const [t] = micro.getAudioTracks(); t.enabled = true;
+    if (t.muted) await dormir(500);   // recién vuelto a la app
+    if (!t.muted) return micro;
+    cerrarMic(true);
+  }
   sesion('play-and-record');
   micro = await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true, noiseSuppression:true, autoGainControl:true}});
   return micro;
 }
-function cerrarMic() {
-  if (!micro) return;
+// Con «preguntar una vez» el micro se queda abierto sin grabar: si se suelta, iOS vuelve a pedir permiso
+function cerrarMic(soltar) {
+  if (!micro || (!soltar && cfg.permisoMic !== 'cada' && micVivo())) return;
   micro.getTracks().forEach(t => t.stop()); micro = null;
   sesion('playback');
 }
@@ -2769,13 +2776,13 @@ async function abrirClase() {
   };
   const arrancar = async () => {
     desbloquear();
-    try { sesion('play-and-record'); flujo = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: true, autoGainControl: true}}); } catch { return brindis('Necesito permiso para usar el micrófono'); }
+    try { cerrarMic(true); sesion('play-and-record'); flujo = await navigator.mediaDevices.getUserMedia({audio: {echoCancellation: false, noiseSuppression: true, autoGainControl: true}}); } catch { return brindis('Necesito permiso para usar el micrófono'); }
     if (!caja.isConnected) return flujo.getTracks().forEach(t => t.stop());
     grabandoClase = true; seguir = true; desde = Date.now(); pantallaEncendida(); const a = audio(); fuente = a.createMediaStreamSource(flujo); medidor = a.createAnalyser(); medidor.fftSize = 512; fuente.connect(medidor); trozo();
     aro.hidden = cuenta.hidden = false; info.textContent = 'Escuchando…'; fila.replaceChildren(boton('Terminar y resumir', terminar, 'fuerte', 'parar'));
     const m = new Float32Array(512); reloj = setInterval(() => { medidor.getFloatTimeDomainData(m); let s = 0; for (const v of m) s += v * v; aro.style.setProperty('--n', Math.min(1, Math.sqrt(s / 512) * 7).toFixed(3)); cuenta.textContent = relojTexto(Math.floor((Date.now() - desde) / 1000)); if (Date.now() - corte > 30000 && rec.state === 'recording') rec.stop(); }, 100);
   };
-  const parar = () => { seguir = false; clearInterval(reloj); grabandoClase = null; if (rec?.state === 'recording') rec.stop(); setTimeout(() => { flujo?.getTracks().forEach(t => t.stop()); fuente?.disconnect(); sesion('playback'); }, 300); };
+  const parar = () => { seguir = false; clearInterval(reloj); grabandoClase = null; if (rec?.state === 'recording') rec.stop(); setTimeout(() => { flujo?.getTracks().forEach(t => t.stop()); fuente?.disconnect(); if (flujo && cfg.permisoMic !== 'cada') abrirMic().catch(() => {}); else sesion('playback'); }, 300); };
   const guardar = () => { const t = partes.filter(p => p && !p.startsWith('[')).join(' ').trim(); if (t.length < 20) return null; const a = {id: ++nuevoId, t: Date.now(), titulo: `Grabación del ${new Date().toLocaleDateString('es-ES', {day: 'numeric', month: 'long'})}`, texto: t, resumen: ''}; apuntes.push(a); guardarApuntes(); return a; };
   let hecho = false;
   const terminar = async () => {
@@ -3229,7 +3236,7 @@ const AJUSTES = [
         c.append(crear('span', '', 'Voz'), crear('small', '', 'Las de hombre se descargan una vez (unos 90 MB, mejor con wifi) y luego se generan en el iPad.'), s, f); rellenarVoces(s); s.onchange = () => cambiar('vozId', s.value); b.onclick = probarVoz; }),
       C.rango('velocidad', 'Velocidad', 0.8, 1.35, 0.05, n => uno(n) + '×'), C.rango('tono', 'Tono', 0.82, 1.12, 0.02, n => n < 0.95 ? 'grave' : n > 1.04 ? 'agudo' : 'normal'), C.rango('volumen', 'Volumen', 0, 1.5, 0.05, porciento)]}]},
   {id: 'oido', icono: 'micro', nombre: 'Escucha', grupos: [
-    {campos: [C.si('seguir', 'Conversación seguida', 'Vuelvo a escuchar después de contestar.'), C.rango('pausa', 'Cuánto espero cuando te callas', 0.7, 2.6, 0.1, n => uno(n) + ' s'), C.rango('espera', 'Cuánto espero a que empieces', 3, 15, 1, n => n + ' s'),
+    {campos: [C.elige('permisoMic', 'Permiso del micrófono', {fijo: 'Preguntar solo al abrirme', cada: 'Soltarlo tras cada frase'}, 'La primera opción deja el micro preparado (verás el punto naranja), pero solo grabo cuando me hablas. Si mi voz suena baja, elige la segunda.'), C.si('seguir', 'Conversación seguida', 'Vuelvo a escuchar después de contestar.'), C.rango('pausa', 'Cuánto espero cuando te callas', 0.7, 2.6, 0.1, n => uno(n) + ' s'), C.rango('espera', 'Cuánto espero a que empieces', 3, 15, 1, n => n + ' s'),
       C.rango('sensibilidad', 'Sensibilidad del micrófono', 0.5, 2, 0.1, n => n < 0.8 ? 'baja (sitios con ruido)' : n > 1.3 ? 'alta (hablas flojito)' : 'normal')]},
     {titulo: 'Manos libres', campos: [C.texto('palabras', 'Otras palabras que me despiertan', 'Separadas por comas, además de mi nombre.', 'Ej.: compadre, computadora')]},
     {titulo: 'Sonido al escuchar', campos: [C.si('sonidos', 'Avisar al empezar y al terminar'), C.elige('tonoAviso', 'Tipo de sonido', {suave: 'Suave', digital: 'Digital', grave: 'Grave', cristal: 'Cristal'})]}]},
@@ -3410,6 +3417,7 @@ async function buscarActualizacion() {
 }
 
 document.addEventListener('visibilitychange', () => {
+  micro?.getAudioTracks().forEach(t => t.enabled = !document.hidden);   // fuera de la app no oye nada
   if (document.hidden) { if (respiro) pararRespiro(); interrumpir(); cerrarMic(); return; }
   despertar(); pintarReloj(); pintarSaludo(); pintarClima(); buscarActualizacion();
   if (desbloqueado) { audio(); pantallaEncendida(); }
